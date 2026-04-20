@@ -2,83 +2,118 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#042C53">
 <title>AICP Flashcards · 双语版</title>
 <style>
-  :root {
-    --bg: #f5f7fa; --card-bg: #ffffff; --back-bg: #042C53;
-    --text: #1a1a2e; --text2: #555e70; --text3: #8892a4;
-    --border: #d8dde6; --accent: #042C53; --accent-light: #E6F1FB;
-    --blue: #185FA5; --blue2: #378ADD; --blue3: #85B7EB; --blue4: #B5D4F4;
-    --radius: 16px; --shadow: 0 4px 20px rgba(0,0,0,0.08);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    min-height: 100vh; padding: 0; }
+:root {
+  --bg: #f5f7fa; --card-bg: #ffffff; --back-bg: #042C53;
+  --text: #1a1a2e; --text2: #555e70; --text3: #8892a4;
+  --border: #d8dde6; --accent: #042C53; --accent-light: #E6F1FB;
+  --blue: #185FA5; --blue2: #378ADD; --blue3: #85B7EB; --blue4: #B5D4F4;
+  --green: #1D9E75; --green-bg: #E1F5EE;
+  --red: #C94B3B; --red-bg: #FAE5E2;
+  --radius: 16px; --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
-  .app { max-width: 520px; margin: 0 auto; padding: 16px 14px 32px; }
+.app {
+  max-width: 520px; margin: 0 auto;
+  height: 100vh; height: 100dvh;
+  padding: 12px 14px env(safe-area-inset-bottom, 12px);
+  padding-top: calc(12px + env(safe-area-inset-top, 0));
+  display: flex; flex-direction: column;
+}
 
-  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .header-title { font-size: 16px; font-weight: 600; color: var(--text); }
-  .header-count { font-size: 12px; color: var(--text3); }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-shrink: 0; }
+.header-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.header-count { font-size: 12px; color: var(--text3); }
 
-  /* Tabs */
-  .tabs-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 16px;
-    scrollbar-width: none; }
-  .tabs-wrap::-webkit-scrollbar { display: none; }
-  .tabs { display: flex; gap: 6px; padding-bottom: 4px; width: max-content; }
-  .tab { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
-    font-size: 12px; cursor: pointer; background: transparent; color: var(--text2);
-    white-space: nowrap; transition: all 0.15s; touch-action: manipulation; }
-  .tab.active { background: var(--accent); color: var(--accent-light); border-color: var(--accent); }
+.tabs-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 10px; scrollbar-width: none; flex-shrink: 0; }
+.tabs-wrap::-webkit-scrollbar { display: none; }
+.tabs { display: flex; gap: 6px; padding-bottom: 4px; width: max-content; }
+.tab { padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border);
+  font-size: 12px; cursor: pointer; background: transparent; color: var(--text2);
+  white-space: nowrap; transition: all 0.15s; touch-action: manipulation; }
+.tab.active { background: var(--accent); color: var(--accent-light); border-color: var(--accent); }
+.tab.test-tab { border-color: var(--green); color: var(--green); font-weight: 600; }
+.tab.test-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
 
-  /* Card */
-  .card-area { perspective: 1000px; margin-bottom: 10px; }
-  .card { width: 100%; min-height: 280px; position: relative; cursor: pointer;
-    transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(.4,0,.2,1);
-    touch-action: manipulation; user-select: none; }
-  .card.flipped { transform: rotateY(180deg); }
-  .face { position: absolute; width: 100%; min-height: 280px; backface-visibility: hidden;
-    -webkit-backface-visibility: hidden; border-radius: var(--radius); display: flex;
-    flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px 20px; box-shadow: var(--shadow); }
-  .front { background: var(--card-bg); border: 1px solid var(--border); }
-  .back { background: var(--back-bg); transform: rotateY(180deg); }
+.progress-wrap { background: var(--border); border-radius: 4px; height: 4px; margin-bottom: 10px; flex-shrink: 0; overflow: hidden; }
+.progress-bar { height: 4px; border-radius: 4px; background: var(--blue); transition: width 0.3s; }
+.progress-bar.test { background: var(--green); }
 
-  .front-label { font-size: 10px; letter-spacing: 0.1em; color: var(--text3);
-    text-transform: uppercase; margin-bottom: 8px; text-align: center; }
-  .front-term { font-size: 20px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.35; }
-  .front-cn { font-size: 13px; color: var(--text2); margin-top: 6px; text-align: center; }
-  .back-answer { font-size: 15px; font-weight: 600; color: var(--blue4); text-align: center; line-height: 1.6; }
-  .back-answer-cn { font-size: 13px; color: var(--blue3); margin-top: 4px; text-align: center; line-height: 1.5; }
-  .divider { width: 40px; height: 1px; background: var(--blue); margin: 12px auto; }
-  .back-detail { font-size: 12px; color: var(--blue3); text-align: center; line-height: 1.6; }
-  .back-detail-cn { font-size: 11px; color: var(--blue2); margin-top: 4px; text-align: center; line-height: 1.6; }
+.card-area { perspective: 1000px; flex: 1; min-height: 0; margin-bottom: 10px; position: relative; }
+.card { width: 100%; height: 100%; position: relative; cursor: pointer;
+  transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+  touch-action: pan-y; user-select: none; }
+.card.flipped { transform: rotateY(180deg); }
+.face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+  -webkit-backface-visibility: hidden; border-radius: var(--radius); display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px 20px; box-shadow: var(--shadow); overflow-y: auto; }
+.front { background: var(--card-bg); border: 1px solid var(--border); }
+.back { background: var(--back-bg); transform: rotateY(180deg); }
 
-  .hint { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 14px; }
+.front-label { font-size: 10px; letter-spacing: 0.1em; color: var(--text3);
+  text-transform: uppercase; margin-bottom: 10px; text-align: center; }
+.front-term { font-size: 22px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.35; }
+.front-cn { font-size: 14px; color: var(--text2); margin-top: 6px; text-align: center; }
+.back-answer { font-size: 16px; font-weight: 600; color: var(--blue4); text-align: center; line-height: 1.6; }
+.back-answer-cn { font-size: 14px; color: var(--blue3); margin-top: 4px; text-align: center; line-height: 1.5; }
+.divider { width: 40px; height: 1px; background: var(--blue); margin: 14px auto; }
+.back-detail { font-size: 13px; color: var(--blue3); text-align: center; line-height: 1.6; }
+.back-detail-cn { font-size: 12px; color: var(--blue2); margin-top: 4px; text-align: center; line-height: 1.6; }
 
-  /* Controls */
-  .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .nav-btn { flex: 1; padding: 12px 10px; border: 1px solid var(--border); border-radius: 12px;
-    background: var(--card-bg); color: var(--text); font-size: 15px; cursor: pointer;
-    touch-action: manipulation; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    transition: background 0.15s; max-width: 120px; }
-  .nav-btn:active { background: var(--accent-light); }
-  .counter { font-size: 13px; color: var(--text2); text-align: center; flex: 1; }
+.done-screen { width: 100%; height: 100%; border-radius: var(--radius); background: var(--card-bg);
+  border: 1px solid var(--border); box-shadow: var(--shadow); display: none;
+  flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; text-align: center; }
+.done-screen.show { display: flex; }
+.done-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--green-bg);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+  color: var(--green); font-size: 32px; font-weight: 700; }
+.done-title { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.done-cn { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+.done-stats { font-size: 14px; color: var(--text2); margin-bottom: 24px; line-height: 1.8; }
+.done-stats strong { color: var(--text); font-size: 16px; }
+.done-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.done-btn { padding: 12px 20px; border-radius: 12px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-light); font-size: 14px; cursor: pointer;
+  font-weight: 500; }
+.done-btn.secondary { background: transparent; color: var(--accent); }
 
-  /* Progress bar */
-  .progress-wrap { background: var(--border); border-radius: 4px; height: 4px; margin-bottom: 14px; }
-  .progress-bar { height: 4px; border-radius: 4px; background: var(--blue); transition: width 0.3s; }
+.hint { font-size: 11px; color: var(--text3); text-align: center; margin-bottom: 10px; flex-shrink: 0; }
 
-  /* Swipe hint */
-  .swipe-hint { font-size: 11px; color: var(--text3); text-align: center; margin-top: 10px; }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+.controls.hidden { display: none; }
+.nav-btn { flex: 1; padding: 13px 10px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--card-bg); color: var(--text); font-size: 15px; cursor: pointer;
+  touch-action: manipulation; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  transition: background 0.15s; max-width: 140px; }
+.nav-btn:active { background: var(--accent-light); }
+.counter { font-size: 13px; color: var(--text2); text-align: center; flex: 1; }
 
-  /* Inline extras */
-  .grid-svg text { font-size: 7px; fill: #042C53; }
-  .grid-svg rect.s16 { fill: #FAC775; }
-  .grid-svg rect.cell { fill: #E6F1FB; stroke: #185FA5; stroke-width: 0.5; }
+.test-btn { flex: 1; padding: 15px 10px; border-radius: 12px; font-size: 15px; font-weight: 600;
+  cursor: pointer; touch-action: manipulation; transition: transform 0.1s; border: 1px solid; }
+.test-btn:active { transform: scale(0.97); }
+.forget-btn { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.remember-btn { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+
+.grid-svg text { font-size: 7px; fill: #042C53; }
+.grid-svg rect.s16 { fill: #FAC775; }
+.grid-svg rect.cell { fill: #E6F1FB; stroke: #185FA5; stroke-width: 0.5; }
+
+@media (min-width: 600px) {
+  .app { height: auto; min-height: 100vh; padding: 20px; }
+  html, body { overflow: auto; height: auto; }
+  .card-area { height: 380px; flex: none; }
+  .front-term { font-size: 20px; }
+}
 </style>
 </head>
 <body>
@@ -105,14 +140,27 @@
         <div class="back-detail-cn" id="back-detail-cn"></div>
       </div>
     </div>
+    <div class="done-screen" id="done-screen">
+      <div class="done-icon">✓</div>
+      <div class="done-title">Done!</div>
+      <div class="done-cn">本轮测试完成</div>
+      <div class="done-stats" id="done-stats"></div>
+      <div class="done-actions">
+        <button class="done-btn" id="restart-btn">Restart · 重新开始</button>
+        <button class="done-btn secondary" id="exit-btn">Exit · 退出</button>
+      </div>
+    </div>
   </div>
-  <p class="hint">点击卡片翻面 · Tap to flip</p>
-  <div class="controls">
-    <button class="nav-btn" id="prev-btn">← 上一张</button>
+  <p class="hint" id="hint">Tap to flip · 点击翻面</p>
+  <div class="controls" id="browse-controls">
+    <button class="nav-btn" id="prev-btn">← Prev</button>
     <span class="counter" id="counter"></span>
-    <button class="nav-btn" id="next-btn">下一张 →</button>
+    <button class="nav-btn" id="next-btn">Next →</button>
   </div>
-  <p class="swipe-hint">← swipe left/right to navigate →</p>
+  <div class="controls hidden" id="test-controls">
+    <button class="test-btn forget-btn" id="forget-btn">Forget · 忘记</button>
+    <button class="test-btn remember-btn" id="remember-btn">Remember · 记住</button>
+  </div>
 </div>
 
 <script>
@@ -197,20 +245,37 @@ const allCards=[
   {cat:C.CP,term:"Garden City vs. Greenbelt Towns vs. Suburb",termCn:"田园城市 vs. 绿带新城 vs. 郊区",answer:"Garden City: self-contained + greenbelt. Greenbelt Towns: federally planned Garden City-inspired communities. Suburb: car-dependent, reliant on central city.",answerCn:"田园城市：自给自足+绿带。绿带新城：联邦规划的田园城市灵感社区。郊区：依赖汽车，依附中心城市。",detail:"All three represent different approaches to residential settlement outside the urban core.",detailCn:"三者代表了城市核心区以外住宅定居的不同方式。",showGC:true},
 ];
 
-// ── State ─────────────────────────────────────────────────────────────────────
-// FIX: use index-based categories to avoid string embedding in onclick
-const categories = ["All", C.LM, C.LO, C.HA, C.MA, C.GR, C.EA, C.DC, C.CB, C.GC, C.ZO, C.NR, C.SB, C.CP];
+// ── Categories (with Test as special last tab) ────────────────────────────────
+const TEST_TAB = "__TEST__";
+const categories = ["All", C.LM, C.LO, C.HA, C.MA, C.GR, C.EA, C.DC, C.CB, C.GC, C.ZO, C.NR, C.SB, C.CP, TEST_TAB];
 const tabLabels = {
   "All":"All · 全部",[C.LM]:"Measurement",[C.LO]:"1785 Ordinance",
   [C.HA]:"Homestead",[C.MA]:"Morrill",[C.GR]:"1891 Revision",
   [C.EA]:"Enabling Acts",[C.DC]:"D.C. & Baroque",[C.CB]:"City Beautiful",
   [C.GC]:"Garden City",[C.ZO]:"Zoning",[C.NR]:"Neighborhood/Regional",
-  [C.SB]:"Suburban",[C.CP]:"Compare"
+  [C.SB]:"Suburban",[C.CP]:"Compare",[TEST_TAB]:"Test · 测试"
 };
 
-let filtered=[...allCards], current=0, activeCatIdx=0;
+// ── State ─────────────────────────────────────────────────────────────────────
+let filtered = [...allCards];
+let current = 0;
+let activeCatIdx = 0;
+let lastBrowseCatIdx = 0;      // remembers category when entering test mode
+let testMode = false;
+let testQueue = [];             // cards remaining in test
+let testTotalThisSession = 0;
+let testRemembered = 0;
+let testForgot = 0;
+let testDone = false;
+
+// ── Utility: which card to display ────────────────────────────────────────────
+function getCurrentCard() {
+  if (testMode) return testQueue[0];
+  return filtered[current];
+}
 
 function getExtra(card){
+  if(!card) return "";
   if(card.showGrid) return townshipGridSVG;
   if(card.showTimeline) return timelineSVG;
   if(card.showShift) return policyShiftSVG;
@@ -224,27 +289,18 @@ function getExtra(card){
   return "";
 }
 
+// ── Rendering ────────────────────────────────────────────────────────────────
 function renderTabs(){
-  // KEY FIX: pass index (safe integer) not the raw string
-  document.getElementById("tabs").innerHTML = categories.map((c,i) =>
-    `<button class="tab ${i===activeCatIdx?'active':''}" onclick="setCategory(${i})">${tabLabels[c]}</button>`
-  ).join("");
-}
-
-function setCategory(idx){
-  activeCatIdx = idx;
-  const cat = categories[idx];
-  filtered = (cat === "All") ? [...allCards] : allCards.filter(c => c.cat === cat);
-  current = 0;
-  renderTabs();
-  renderCard();
-  // scroll active tab into view
-  const activeTab = document.querySelector('.tab.active');
-  if(activeTab) activeTab.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  document.getElementById("tabs").innerHTML = categories.map((c,i) => {
+    const isTest = c === TEST_TAB;
+    const cls = `tab ${i===activeCatIdx?'active':''}${isTest?' test-tab':''}`;
+    return `<button class="${cls}" onclick="setCategory(${i})">${tabLabels[c]}</button>`;
+  }).join("");
 }
 
 function renderCard(){
-  const card = filtered[current];
+  const card = getCurrentCard();
+  if(!card) return;
   document.getElementById("front-cat").textContent = card.cat;
   document.getElementById("front-term").textContent = card.term;
   document.getElementById("front-cn").textContent = card.termCn;
@@ -252,49 +308,226 @@ function renderCard(){
   document.getElementById("back-answer-cn").textContent = card.answerCn;
   document.getElementById("back-detail").textContent = card.detail;
   document.getElementById("back-detail-cn").textContent = card.detailCn;
-  document.getElementById("counter").textContent = `${current+1} / ${filtered.length}`;
-  document.getElementById("total-count").textContent = `${allCards.length} cards`;
   document.getElementById("front-extra").innerHTML = getExtra(card);
   document.getElementById("card").classList.remove("flipped");
-  // update progress bar
-  document.getElementById("progress-bar").style.width = `${((current+1)/filtered.length)*100}%`;
 }
 
+function updateCounter(){
+  const counterEl = document.getElementById("counter");
+  const progressEl = document.getElementById("progress-bar");
+  const totalEl = document.getElementById("total-count");
+
+  if(testMode){
+    const remaining = testQueue.length;
+    counterEl.textContent = `${testRemembered} remembered · ${remaining} left`;
+    const progress = testTotalThisSession > 0
+      ? (testRemembered / testTotalThisSession) * 100
+      : 0;
+    progressEl.style.width = progress + '%';
+    progressEl.classList.add('test');
+    totalEl.textContent = `Test · ${testTotalThisSession} cards`;
+  } else {
+    counterEl.textContent = `${current+1} / ${filtered.length}`;
+    progressEl.style.width = `${((current+1)/filtered.length)*100}%`;
+    progressEl.classList.remove('test');
+    totalEl.textContent = `${allCards.length} cards`;
+  }
+}
+
+function updateControls(){
+  const browseC = document.getElementById("browse-controls");
+  const testC = document.getElementById("test-controls");
+  const cardEl = document.getElementById("card");
+  const doneEl = document.getElementById("done-screen");
+  const hint = document.getElementById("hint");
+
+  if(testMode){
+    browseC.classList.add("hidden");
+    if(testDone){
+      testC.classList.add("hidden");
+      cardEl.style.display = "none";
+      doneEl.classList.add("show");
+      hint.style.visibility = "hidden";
+      renderDoneStats();
+    } else {
+      testC.classList.remove("hidden");
+      cardEl.style.display = "";
+      doneEl.classList.remove("show");
+      hint.style.visibility = "visible";
+      hint.textContent = "Tap card to see answer · 点击卡片查看答案";
+    }
+  } else {
+    browseC.classList.remove("hidden");
+    testC.classList.add("hidden");
+    cardEl.style.display = "";
+    doneEl.classList.remove("show");
+    hint.style.visibility = "visible";
+    hint.textContent = "Tap to flip · Swipe to navigate · 点击翻面 · 滑动切换";
+  }
+}
+
+function renderDoneStats(){
+  const attempts = testRemembered + testForgot;
+  const accuracy = attempts > 0 ? Math.round((testRemembered/attempts)*100) : 0;
+  document.getElementById("done-stats").innerHTML =
+    `<strong>${testRemembered}</strong> cards mastered<br>` +
+    `<strong>${testForgot}</strong> total "forget" attempts<br>` +
+    `Accuracy: <strong>${accuracy}%</strong>`;
+}
+
+// ── Category / mode switching ────────────────────────────────────────────────
+function setCategory(idx){
+  const cat = categories[idx];
+  activeCatIdx = idx;
+
+  if(cat === TEST_TAB){
+    // Enter test mode using the last browse category's cards
+    const browseCat = categories[lastBrowseCatIdx];
+    const testCards = (browseCat === "All") ? [...allCards] : allCards.filter(c => c.cat === browseCat);
+    startTest(testCards);
+  } else {
+    // Normal browse
+    lastBrowseCatIdx = idx;
+    testMode = false;
+    filtered = (cat === "All") ? [...allCards] : allCards.filter(c => c.cat === cat);
+    current = 0;
+  }
+
+  renderTabs();
+  renderCard();
+  updateCounter();
+  updateControls();
+
+  setTimeout(() => {
+    const activeTab = document.querySelector('.tab.active');
+    if(activeTab) activeTab.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  }, 50);
+}
+
+// ── Test mode ─────────────────────────────────────────────────────────────────
+function startTest(cards){
+  testMode = true;
+  testDone = false;
+  testQueue = [...cards];
+  // shuffle (Fisher-Yates)
+  for(let i=testQueue.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [testQueue[i],testQueue[j]] = [testQueue[j],testQueue[i]];
+  }
+  testTotalThisSession = testQueue.length;
+  testRemembered = 0;
+  testForgot = 0;
+
+  if(testQueue.length === 0){
+    testDone = true;
+  }
+}
+
+function remember(){
+  if(!testMode || testDone) return;
+  testRemembered++;
+  testQueue.shift();
+  if(testQueue.length === 0){
+    testDone = true;
+  }
+  renderCard();
+  updateCounter();
+  updateControls();
+}
+
+function forget(){
+  if(!testMode || testDone) return;
+  testForgot++;
+  // move current card to the back of queue so it comes again later
+  const card = testQueue.shift();
+  testQueue.push(card);
+  renderCard();
+  updateCounter();
+}
+
+function restartTest(){
+  const browseCat = categories[lastBrowseCatIdx];
+  const testCards = (browseCat === "All") ? [...allCards] : allCards.filter(c => c.cat === browseCat);
+  startTest(testCards);
+  renderCard();
+  updateCounter();
+  updateControls();
+}
+
+function exitTest(){
+  setCategory(lastBrowseCatIdx);
+}
+
+// ── Card flip / navigation ────────────────────────────────────────────────────
 function flipCard(){ document.getElementById("card").classList.toggle("flipped"); }
-function next(){ current=(current+1)%filtered.length; renderCard(); }
-function prev(){ current=(current-1+filtered.length)%filtered.length; renderCard(); }
 
-// ── Button event listeners ────────────────────────────────────────────────────
-document.getElementById("card").addEventListener("click", flipCard);
-document.getElementById("next-btn").addEventListener("click", next);
-document.getElementById("prev-btn").addEventListener("click", prev);
+function next(){
+  if(testMode) return;
+  current = (current+1) % filtered.length;
+  renderCard();
+  updateCounter();
+}
+function prev(){
+  if(testMode) return;
+  current = (current-1+filtered.length) % filtered.length;
+  renderCard();
+  updateCounter();
+}
 
-// ── Swipe gestures ────────────────────────────────────────────────────────────
-let touchStartX = 0, touchStartY = 0;
+// ── Event listeners ───────────────────────────────────────────────────────────
 const cardEl = document.getElementById("card");
+
+// Tap/swipe handling
+// Key fix: don't call flipCard() inside touchend — let the native click fire.
+// If a swipe happened, set a flag to suppress the click that follows.
+let touchStartX = 0, touchStartY = 0, swiped = false;
+
 cardEl.addEventListener("touchstart", e => {
   touchStartX = e.touches[0].clientX;
   touchStartY = e.touches[0].clientY;
+  swiped = false;
 }, {passive:true});
+
 cardEl.addEventListener("touchend", e => {
   const dx = e.changedTouches[0].clientX - touchStartX;
   const dy = e.changedTouches[0].clientY - touchStartY;
-  if(Math.abs(dx) < 10 && Math.abs(dy) < 10){ flipCard(); return; }
-  if(Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40){
+  if(!testMode && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40){
     dx < 0 ? next() : prev();
+    swiped = true;
   }
 }, {passive:true});
 
-// ── Keyboard support ──────────────────────────────────────────────────────────
+cardEl.addEventListener("click", () => {
+  if(swiped){ swiped = false; return; }
+  flipCard();
+});
+
+// Buttons
+document.getElementById("next-btn").addEventListener("click", next);
+document.getElementById("prev-btn").addEventListener("click", prev);
+document.getElementById("remember-btn").addEventListener("click", remember);
+document.getElementById("forget-btn").addEventListener("click", forget);
+document.getElementById("restart-btn").addEventListener("click", restartTest);
+document.getElementById("exit-btn").addEventListener("click", exitTest);
+
+// Keyboard support (desktop)
 document.addEventListener("keydown", e => {
-  if(e.key === "ArrowRight") next();
-  else if(e.key === "ArrowLeft") prev();
-  else if(e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+  if(testMode && !testDone){
+    if(e.key === "1" || e.key === "f" || e.key === "F") forget();
+    else if(e.key === "2" || e.key === "r" || e.key === "R") remember();
+    else if(e.key === " " || e.key === "Enter"){ e.preventDefault(); flipCard(); }
+  } else if(!testMode){
+    if(e.key === "ArrowRight") next();
+    else if(e.key === "ArrowLeft") prev();
+    else if(e.key === " " || e.key === "Enter"){ e.preventDefault(); flipCard(); }
+  }
 });
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 renderTabs();
 renderCard();
+updateCounter();
+updateControls();
 </script>
 </body>
 </html>
