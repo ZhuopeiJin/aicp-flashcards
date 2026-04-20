@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>AICP Flashcards · 双语版</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card-bg: #ffffff; --back-bg: #042C53;
+    --text: #1a1a2e; --text2: #555e70; --text3: #8892a4;
+    --border: #d8dde6; --accent: #042C53; --accent-light: #E6F1FB;
+    --blue: #185FA5; --blue2: #378ADD; --blue3: #85B7EB; --blue4: #B5D4F4;
+    --radius: 16px; --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh; padding: 0; }
+
+  .app { max-width: 520px; margin: 0 auto; padding: 16px 14px 32px; }
+
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .header-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .header-count { font-size: 12px; color: var(--text3); }
+
+  /* Tabs */
+  .tabs-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 16px;
+    scrollbar-width: none; }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs { display: flex; gap: 6px; padding-bottom: 4px; width: max-content; }
+  .tab { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
+    font-size: 12px; cursor: pointer; background: transparent; color: var(--text2);
+    white-space: nowrap; transition: all 0.15s; touch-action: manipulation; }
+  .tab.active { background: var(--accent); color: var(--accent-light); border-color: var(--accent); }
+
+  /* Card */
+  .card-area { perspective: 1000px; margin-bottom: 10px; }
+  .card { width: 100%; min-height: 280px; position: relative; cursor: pointer;
+    transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+    touch-action: manipulation; user-select: none; }
+  .card.flipped { transform: rotateY(180deg); }
+  .face { position: absolute; width: 100%; min-height: 280px; backface-visibility: hidden;
+    -webkit-backface-visibility: hidden; border-radius: var(--radius); display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 20px; box-shadow: var(--shadow); }
+  .front { background: var(--card-bg); border: 1px solid var(--border); }
+  .back { background: var(--back-bg); transform: rotateY(180deg); }
+
+  .front-label { font-size: 10px; letter-spacing: 0.1em; color: var(--text3);
+    text-transform: uppercase; margin-bottom: 8px; text-align: center; }
+  .front-term { font-size: 20px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.35; }
+  .front-cn { font-size: 13px; color: var(--text2); margin-top: 6px; text-align: center; }
+  .back-answer { font-size: 15px; font-weight: 600; color: var(--blue4); text-align: center; line-height: 1.6; }
+  .back-answer-cn { font-size: 13px; color: var(--blue3); margin-top: 4px; text-align: center; line-height: 1.5; }
+  .divider { width: 40px; height: 1px; background: var(--blue); margin: 12px auto; }
+  .back-detail { font-size: 12px; color: var(--blue3); text-align: center; line-height: 1.6; }
+  .back-detail-cn { font-size: 11px; color: var(--blue2); margin-top: 4px; text-align: center; line-height: 1.6; }
+
+  .hint { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 14px; }
+
+  /* Controls */
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nav-btn { flex: 1; padding: 12px 10px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--card-bg); color: var(--text); font-size: 15px; cursor: pointer;
+    touch-action: manipulation; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    transition: background 0.15s; max-width: 120px; }
+  .nav-btn:active { background: var(--accent-light); }
+  .counter { font-size: 13px; color: var(--text2); text-align: center; flex: 1; }
+
+  /* Progress bar */
+  .progress-wrap { background: var(--border); border-radius: 4px; height: 4px; margin-bottom: 14px; }
+  .progress-bar { height: 4px; border-radius: 4px; background: var(--blue); transition: width 0.3s; }
+
+  /* Swipe hint */
+  .swipe-hint { font-size: 11px; color: var(--text3); text-align: center; margin-top: 10px; }
+
+  /* Inline extras */
+  .grid-svg text { font-size: 7px; fill: #042C53; }
+  .grid-svg rect.s16 { fill: #FAC775; }
+  .grid-svg rect.cell { fill: #E6F1FB; stroke: #185FA5; stroke-width: 0.5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <span class="header-title">AICP Flashcards · 双语版</span>
+    <span id="total-count" class="header-count"></span>
+  </div>
+  <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="card-area">
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="front-label" id="front-cat"></div>
+        <div class="front-term" id="front-term"></div>
+        <div class="front-cn" id="front-cn"></div>
+        <div id="front-extra"></div>
+      </div>
+      <div class="face back">
+        <div class="back-answer" id="back-answer"></div>
+        <div class="back-answer-cn" id="back-answer-cn"></div>
+        <div class="divider"></div>
+        <div class="back-detail" id="back-detail"></div>
+        <div class="back-detail-cn" id="back-detail-cn"></div>
+      </div>
+    </div>
+  </div>
+  <p class="hint">点击卡片翻面 · Tap to flip</p>
+  <div class="controls">
+    <button class="nav-btn" id="prev-btn">← 上一张</button>
+    <span class="counter" id="counter"></span>
+    <button class="nav-btn" id="next-btn">下一张 →</button>
+  </div>
+  <p class="swipe-hint">← swipe left/right to navigate →</p>
+</div>
+
+<script>
+// ── Inline visuals ────────────────────────────────────────────────────────────
+const townshipGridSVG = `<svg class="grid-svg" width="110" height="118" viewBox="0 0 110 118" xmlns="http://www.w3.org/2000/svg">${(()=>{const n=[[36,30,24,18,12,6],[35,29,23,17,11,5],[34,28,22,16,10,4],[33,27,21,15,9,3],[32,26,20,14,8,2],[31,25,19,13,7,1]];let s='';for(let r=0;r<6;r++)for(let c=0;c<6;c++){const v=n[r][c];s+=`<rect class="${v===16?'s16':'cell'}" x="${c*18+1}" y="${r*18+1}" width="17" height="17"/>`;s+=`<text x="${c*18+9.5}" y="${r*18+11}" text-anchor="middle">${v}</text>`;}return s;})()}<text x="55" y="112" text-anchor="middle" style="font-size:6px;fill:#185FA5;">Section 16 = School land 学校用地</text></svg>`;
+const policyShiftSVG=`<div style="margin-top:10px;display:flex;align-items:center;gap:10px;"><div style="font-size:11px;padding:5px 10px;border-radius:6px;background:#E6F1FB;color:#0C447C;text-align:center;">Disposal 处置<br>sell & distribute</div><span style="font-size:18px;color:#888;">→</span><div style="font-size:11px;padding:5px 10px;border-radius:6px;background:#EAF3DE;color:#27500A;text-align:center;">Conservation 保护<br>reserve & manage</div></div>`;
+const szeaScpeaSVG=`<div style="display:flex;align-items:stretch;gap:8px;margin-top:10px;width:100%;"><div style="flex:1;font-size:11px;padding:6px 8px;border-radius:6px;background:#EEEDFE;color:#3C3489;text-align:center;line-height:1.5;"><strong>SZEA</strong><br>Zoning authority 分区权限<br><span style="font-size:10px;">use, height, bulk, setbacks</span></div><div style="font-size:11px;color:#888;align-self:center;">vs</div><div style="flex:1;font-size:11px;padding:6px 8px;border-radius:6px;background:#E1F5EE;color:#085041;text-align:center;line-height:1.5;"><strong>SCPEA</strong><br>Planning authority 规划权限<br><span style="font-size:10px;">plans, commissions, maps</span></div></div>`;
+const dcBaroqueSVG=`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" style="margin-top:8px;"><rect x="2" y="2" width="116" height="96" rx="3" fill="#FAEEDA" stroke="#BA7517" stroke-width="0.5"/><line x1="2" y1="22" x2="118" y2="22" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="2" y1="42" x2="118" y2="42" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="2" y1="62" x2="118" y2="62" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="2" y1="82" x2="118" y2="82" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="22" y1="2" x2="22" y2="98" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="42" y1="2" x2="42" y2="98" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="62" y1="2" x2="62" y2="98" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="82" y1="2" x2="82" y2="98" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="102" y1="2" x2="102" y2="98" stroke="#EF9F27" stroke-width="0.3" opacity="0.5"/><line x1="60" y1="50" x2="2" y2="2" stroke="#993C1D" stroke-width="1.2"/><line x1="60" y1="50" x2="118" y2="2" stroke="#993C1D" stroke-width="1.2"/><line x1="60" y1="50" x2="2" y2="98" stroke="#993C1D" stroke-width="1.2"/><line x1="60" y1="50" x2="118" y2="98" stroke="#993C1D" stroke-width="1.2"/><line x1="60" y1="50" x2="2" y2="50" stroke="#993C1D" stroke-width="1.2"/><line x1="60" y1="50" x2="118" y2="50" stroke="#993C1D" stroke-width="1.2"/><circle cx="60" cy="50" r="5" fill="#D85A30"/><text x="60" y="44" text-anchor="middle" font-size="6" fill="#712B13">node 节点</text><text x="60" y="68" text-anchor="middle" font-size="6" fill="#993C1D">diagonals + grid 对角线+网格</text></svg>`;
+const cityBeautifulSVG=`<div style="display:flex;align-items:stretch;gap:8px;margin-top:10px;width:100%;"><div style="flex:1;font-size:11px;padding:6px 8px;border-radius:6px;background:#FAECE7;color:#712B13;text-align:center;line-height:1.5;"><strong>City Beautiful</strong><br>Beauty & monuments<br>美观与纪念性<br><span style="font-size:10px;">Burnham, Beaux-Arts</span></div><div style="font-size:11px;color:#888;align-self:center;">→</div><div style="flex:1;font-size:11px;padding:6px 8px;border-radius:6px;background:#E6F1FB;color:#0C447C;text-align:center;line-height:1.5;"><strong>City Efficient</strong><br>Function & admin<br>功能与行政<br><span style="font-size:10px;">Practical planning</span></div></div>`;
+const gardenCitySVG=`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" style="margin-top:8px;"><circle cx="60" cy="50" r="46" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.8"/><circle cx="60" cy="50" r="28" fill="#C0DD97" stroke="#3B6D11" stroke-width="0.8"/><circle cx="60" cy="50" r="14" fill="#EAF3DE" stroke="#639922" stroke-width="0.8"/><text x="60" y="53" text-anchor="middle" font-size="7" fill="#27500A">Town 城镇</text><text x="60" y="38" text-anchor="middle" font-size="6" fill="#3B6D11">Greenbelt 绿带</text><text x="60" y="90" text-anchor="middle" font-size="6" fill="#3B6D11">Agri. land 农业用地</text></svg>`;
+const zoningHistorySVG=`<div style="display:flex;flex-direction:column;gap:5px;margin-top:8px;width:100%;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:36px;text-align:right;">1916</span><div style="width:7px;height:7px;border-radius:50%;background:#D85A30;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">NYC Zoning Resolution — first in U.S.</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:36px;text-align:right;">1924</span><div style="width:7px;height:7px;border-radius:50%;background:#7F77DD;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">SZEA — model state zoning law</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:36px;text-align:right;">1926</span><div style="width:7px;height:7px;border-radius:50%;background:#378ADD;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Euclid v Ambler — zoning upheld</span></div></div>`;
+const neighborhoodUnitSVG=`<svg width="120" height="100" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" style="margin-top:8px;"><rect x="2" y="2" width="116" height="96" rx="3" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.5"/><rect x="20" y="15" width="80" height="70" rx="2" fill="#B5D4F4" stroke="#185FA5" stroke-width="0.5"/><circle cx="60" cy="50" r="12" fill="#042C53"/><text x="60" y="53" text-anchor="middle" font-size="6" fill="#E6F1FB">School 学校</text><text x="60" y="10" text-anchor="middle" font-size="6" fill="#0C447C">Arterial road 干道</text><text x="60" y="96" text-anchor="middle" font-size="6" fill="#0C447C">Arterial road 干道</text><rect x="14" y="35" width="8" height="12" rx="1" fill="#EF9F27"/><rect x="98" y="35" width="8" height="12" rx="1" fill="#EF9F27"/><text x="10" y="48" text-anchor="middle" font-size="5" fill="#633806">Shop</text><text x="110" y="48" text-anchor="middle" font-size="5" fill="#633806">Shop</text></svg>`;
+const suburbanSVG=`<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;width:100%;"><div style="font-size:10px;color:#888;text-align:center;margin-bottom:2px;">Three drivers 郊区扩张三驱动</div><div style="display:flex;gap:6px;"><div style="flex:1;font-size:10px;padding:5px 6px;border-radius:6px;background:#FAEEDA;color:#633806;text-align:center;line-height:1.4;">Housing Finance<br>住房金融<br><span style="font-size:9px;">HOLC · FHA · NHA 1934</span></div><div style="flex:1;font-size:10px;padding:5px 6px;border-radius:6px;background:#E6F1FB;color:#0C447C;text-align:center;line-height:1.4;">Auto Policy<br>汽车政策<br><span style="font-size:9px;">Cars + highways</span></div><div style="flex:1;font-size:10px;padding:5px 6px;border-radius:6px;background:#EAF3DE;color:#27500A;text-align:center;line-height:1.4;">Infrastructure<br>基础设施<br><span style="font-size:9px;">Roads · utilities · TVA</span></div></div></div>`;
+const timelineSVG=`<div style="display:flex;flex-direction:column;gap:4px;margin-top:8px;width:100%;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1785</span><div style="width:6px;height:6px;border-radius:50%;background:#378ADD;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Land Ordinance 测量划分</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1893</span><div style="width:6px;height:6px;border-radius:50%;background:#EF9F27;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">City Beautiful 城市美化</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1916</span><div style="width:6px;height:6px;border-radius:50%;background:#7F77DD;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">NYC Zoning + Euclid 区划体系</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1933</span><div style="width:6px;height:6px;border-radius:50%;background:#D85A30;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">HOLC + FHA 郊区住房金融</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1937</span><div style="width:6px;height:6px;border-radius:50%;background:#1D9E75;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Greenbelt Towns 绿带新城</span></div></div>`;
+
+// ── Data ──────────────────────────────────────────────────────────────────────
+const C={
+  LM:"Land Measurement · 土地测量",LO:"Land Ordinance 1785 · 土地法令",
+  HA:"Homestead Act 1862 · 宅地法",MA:"Morrill Act 1862 · 莫里尔法案",
+  GR:"General Revision Act 1891 · 土地修订法",EA:"Enabling Acts 1920s · 授权法案",
+  DC:"Washington D.C. & Baroque · 华盛顿特区与巴洛克",
+  CB:"City Beautiful & City Efficient · 城市美化与城市效率",
+  GC:"Garden City Movement · 田园城市运动",ZO:"Zoning History · 区划历史",
+  NR:"Neighborhood & Regional Planning · 邻里与区域规划",
+  SB:"Suburban Expansion · 郊区扩张",CP:"Comparison · 法令比较"
+};
+
+const allCards=[
+  {cat:C.LM,term:"A Square Mile",termCn:"一平方英里",answer:"640 acres",answerCn:"640 英亩",detail:"Standard large land unit in US planning.",detailCn:"美国规划中的标准大面积单位。"},
+  {cat:C.LM,term:"An Acre",termCn:"一英亩",answer:"43,560 square feet",answerCn:"43,560 平方英尺",detail:"Basic unit of land measurement in US planning.",detailCn:"美国规划中最基本的土地面积单位。"},
+  {cat:C.LM,term:"A Hectare",termCn:"一公顷（公制）",answer:"10,000 sq meters (100m × 100m) = 2.47 acres",answerCn:"10,000 平方米 = 2.47 英亩",detail:"Metric equivalent of an acre.",detailCn:"公制中对应英亩的面积单位。"},
+  {cat:C.LM,term:"Parking Space",termCn:"停车位",answer:"~20' × 10' + 200 sq ft for maneuvering",answerCn:"约 20×10 英尺 + 200 平方英尺行车空间",detail:"Standard dimensions for parking lot design.",detailCn:"停车场设计的标准尺寸。"},
+  {cat:C.LM,term:"Public Land",termCn:"公共土地",answer:"Land owned by the federal government",answerCn:"联邦政府所拥有的土地",detail:"Basis for major U.S. land laws.",detailCn:"美国主要土地法律的基础。"},
+  {cat:C.LO,term:"Land Ordinance of 1785",termCn:"1785年土地法令",answer:"Created a standardized system to survey, divide, and sell western public lands.",answerCn:"建立标准化体系，用于测量、划分和出售西部公共土地。",detail:"Adopted May 20, 1785 by Congress of the Confederation.",detailCn:"由邦联国会于1785年5月20日颁布。"},
+  {cat:C.LO,term:"Township",termCn:"乡镇（Township）",answer:"6 miles × 6 miles = 36 square miles, 36 sections",answerCn:"6英里×6英里 = 36平方英里，36个地块",detail:"Basic planning unit under the Land Ordinance.",detailCn:"土地法令下的基本规划单元。",showGrid:true},
+  {cat:C.LO,term:"Section",termCn:"地块（Section）",answer:"1 square mile = 640 acres",answerCn:"1平方英里 = 640英亩",detail:"Each township has 36 sections.",detailCn:"每个乡镇有36个地块。"},
+  {cat:C.LO,term:"Section 16",termCn:"第16号地块",answer:"Reserved in each township for public school support",answerCn:"每个乡镇中保留用于支持公立学校的地块",detail:"Early precedent for education funding through land.",detailCn:"通过土地资助公共教育的早期先例。",showGrid:true},
+  {cat:C.LO,term:"Public Land Survey System",termCn:"公共土地测量系统",answer:"Survey framework established by the Land Ordinance of 1785",answerCn:"由1785年土地法令建立的土地测量框架",detail:"How most U.S. land is measured today.",detailCn:"美国大部分土地至今仍沿用此框架。"},
+  {cat:C.HA,term:"Homestead Act of 1862",termCn:"1862年宅地法",answer:"Allowed citizens to claim 160 acres of public western land by settling and improving it.",answerCn:"允许公民通过定居和改善土地来获得160英亩西部公共土地。",detail:"Signed by President Abraham Lincoln.",detailCn:"由总统亚伯拉罕·林肯签署颁布。"},
+  {cat:C.HA,term:"Homestead Act acreage",termCn:"宅地法土地面积",answer:"160 acres — one quarter section",answerCn:"160英亩——四分之一地块",detail:"One-quarter of a standard 640-acre section.",detailCn:"标准640英亩地块的四分之一。"},
+  {cat:C.HA,term:"Total land distributed — Homestead Act",termCn:"宅地法总计分配土地",answer:"More than 270 million acres ≈ 10% of U.S. area",answerCn:"超过2.7亿英亩，约占美国国土10%",detail:"In effect until 1976 (Alaska 1986).",detailCn:"有效期至1976年（阿拉斯加1986年）。"},
+  {cat:C.MA,term:"Morrill Act of 1862",termCn:"1862年莫里尔法案",answer:"Gave federal public land to states to fund colleges focused on agriculture and mechanical arts.",answerCn:"将联邦公共土地给予各州资助以农业和机械技艺为重点的大学。",detail:"30 million acres granted. Signed July 2, 1862.",detailCn:"授予3000万英亩。1862年7月2日签署。"},
+  {cat:C.MA,term:"Land-grant college",termCn:"土地拨款学院",answer:"College funded through federal land grants under the Morrill Act",answerCn:"根据莫里尔法案通过联邦土地拨款资助的大学",detail:"Examples: Cornell, MIT, many state universities.",detailCn:"如康奈尔大学、麻省理工学院及众多州立大学。"},
+  {cat:C.GR,term:"General Revision Act of 1891",termCn:"1891年土地修订法",answer:"Increased federal control over public land; allowed creation of forest reserves.",answerCn:"增加联邦对公共土地控制权，允许建立森林保护区。",detail:"Marked shift from land disposal to conservation.",detailCn:"标志着从土地处置转向保护的政策转变。",showShift:true},
+  {cat:C.GR,term:"Conservation shift — 1891",termCn:"1891年保护主义转向",answer:"Federal role changed from selling/distributing land to reserving and managing it.",answerCn:"联邦职能从出售/分配土地转变为保留和管理土地。",detail:"Led to Forest Service (1905) and Reclamation Act (1902).",detailCn:"推动了林务局（1905年）和开垦法（1902年）的建立。",showShift:true},
+  {cat:C.EA,term:"Standard State Zoning Enabling Act (SZEA)",termCn:"标准州分区授权法案（SZEA）",answer:"Model 1920s law giving states/localities the legal framework for zoning regulations.",answerCn:"1920年代的示范法律，为州和地方政府采用分区法规提供法律框架。",detail:"First printed 1924, revised 1926. Sponsored by Herbert Hoover.",detailCn:"1924年首次印发，1926年修订。由赫伯特·胡佛主导推动。",showSZEA:true},
+  {cat:C.EA,term:"Standard City Planning Enabling Act (SCPEA)",termCn:"标准城市规划授权法案（SCPEA）",answer:"Model 1920s law giving cities the legal framework for planning commissions and comprehensive plans.",answerCn:"1920年代的示范法律，为城市建立规划委员会和综合规划提供法律框架。",detail:"Supported master plans, subdivision regulation, official maps.",detailCn:"支持总体规划、土地细分管理和官方地图。",showSZEA:true},
+  {cat:C.EA,term:"SZEA vs. SCPEA",termCn:"SZEA与SCPEA的区别",answer:"SZEA = zoning authority. SCPEA = planning authority.",answerCn:"SZEA = 分区权限。SCPEA = 规划权限。",detail:"Zoning regulates land use; planning shapes the broader vision.",detailCn:"分区管控土地使用；规划塑造更宏观的愿景。",showSZEA:true},
+  {cat:C.DC,term:"Pierre L'Enfant",termCn:"皮埃尔·朗方",answer:"Planner appointed by George Washington in 1791 to design Washington, D.C.",answerCn:"1791年由乔治·华盛顿任命规划华盛顿特区的设计师。",detail:"Plan combined grid, diagonal avenues, and monumental nodes.",detailCn:"规划融合了网格、对角大道和纪念性节点。",showDC:true},
+  {cat:C.DC,term:"Baroque plan",termCn:"巴洛克规划",answer:"Design emphasizing grand avenues, formal geometry, monuments, vistas, and ceremonial spaces.",answerCn:"强调宏伟大道、正式几何形态、纪念碑、视轴和礼仪空间的设计方式。",detail:"Rooted in European royal planning — Versailles, Paris.",detailCn:"源于欧洲皇家城市规划，如凡尔赛和巴黎。",showDC:true},
+  {cat:C.DC,term:"McMillan Plan (1901)",termCn:"麦克米伦计划（1901年）",answer:"Plan for Washington, D.C. that revived L'Enfant's vision through City Beautiful principles.",answerCn:"以城市美化原则重振朗方愿景的华盛顿特区规划。",detail:"Formalized the National Mall and monumental core of D.C.",detailCn:"确立了国家广场和华盛顿特区的纪念性核心区域。"},
+  {cat:C.CB,term:"City Beautiful Movement",termCn:"城市美化运动",answer:"Late 1800s–early 1900s movement using beauty and monumentality as tools for social reform.",answerCn:"19世纪末至20世纪初以美观和纪念性作为社会改革工具的运动。",detail:"Core belief: a beautiful city inspires civic virtue and social order.",detailCn:"核心理念：美丽的城市激发公民美德和社会秩序。",showCB:true},
+  {cat:C.CB,term:"Daniel Burnham",termCn:"丹尼尔·伯纳姆",answer:"Major leader of the City Beautiful Movement. Led White City (1893) and Plan of Chicago (1909).",answerCn:"城市美化运动的主要领袖。主导了白城（1893年）和芝加哥规划（1909年）。",detail:"'Make no little plans' — associated with bold, ambitious city design.",detailCn:"\"不做小规划\"——以宏伟、雄心勃勃的城市设计著称。"},
+  {cat:C.CB,term:"City Efficient vs. City Beautiful",termCn:"城市效率 vs. 城市美化",answer:"City Beautiful: aesthetics and civic grandeur. City Efficient: practical function and administration.",answerCn:"城市美化：美学与市民宏伟。城市效率：实用功能与行政管理。",detail:"City Efficient developed as a reaction to City Beautiful.",detailCn:"城市效率运动是对城市美化运动的反应而发展起来的。",showCB:true},
+  {cat:C.CB,term:"Beaux-Arts style",termCn:"布扎艺术风格",answer:"Formal design style: symmetry, monumental buildings, grand public spaces, axial planning.",answerCn:"正式设计风格：对称、宏伟建筑、壮观公共空间、轴线规划。",detail:"Dominant design style of the City Beautiful Movement.",detailCn:"城市美化运动的主导设计风格。"},
+  {cat:C.CB,term:"City Humane",termCn:"人文城市",answer:"1930s planning orientation focused on jobs, housing, and human welfare.",answerCn:"1930年代以就业、住房和人类福祉为中心的规划取向。",detail:"Emerged during the Great Depression; emphasized social needs.",detailCn:"大萧条期间兴起；强调社会需求。"},
+  {cat:C.GC,term:"Garden City Movement",termCn:"田园城市运动",answer:"Planning movement proposing self-contained communities combining city and countryside benefits.",answerCn:"提议建立融合城乡优势的自给自足社区的规划运动。",detail:"Founded by Ebenezer Howard. Key book: To-morrow (1898).",detailCn:"由埃比尼泽·霍华德创立。代表作：《明日》（1898年）。",showGC:true},
+  {cat:C.GC,term:"Garden City — key numbers",termCn:"田园城市——关键数字",answer:"32,000 people · 6,000 acres total · ~1,000 acres urban · rest = greenbelt & agriculture",answerCn:"32,000人 · 共6,000英亩 · 约1,000英亩城区 · 其余为绿带和农业用地",detail:"Surrounded by permanent greenbelt to prevent sprawl.",detailCn:"被永久绿带环绕以防止城市蔓延。",showGC:true},
+  {cat:C.GC,term:"Letchworth",termCn:"莱奇沃思",answer:"First true Garden City in England, begun 1903. Designed by Raymond Unwin and Barry Parker.",answerCn:"英格兰第一个真正的田园城市，始建于1903年。由雷蒙德·昂温和巴里·帕克设计。",detail:"Direct application of Howard's Garden City principles.",detailCn:"霍华德田园城市原则的直接实践。"},
+  {cat:C.GC,term:"RPAA",termCn:"美国区域规划协会（RPAA）",answer:"Regional Planning Association of America — promoted Garden City and regional planning ideas.",answerCn:"美国区域规划协会——推广田园城市和区域规划理念。",detail:"Key figures: Clarence Stein, Lewis Mumford, Benton MacKaye, Henry Wright.",detailCn:"主要人物：克拉伦斯·斯坦、刘易斯·芒福德、本顿·麦凯、亨利·赖特。"},
+  {cat:C.ZO,term:"NYC Zoning Resolution of 1916",termCn:"1916年纽约市区划决议",answer:"The first comprehensive zoning ordinance in the United States.",answerCn:"美国第一部综合区划条例。",detail:"Created commercial, residential, unrestricted districts; five height districts.",detailCn:"设立商业、住宅和无限制区域；五类建筑高度区。",showZoning:true},
+  {cat:C.ZO,term:"Edward M. Bassett",termCn:"爱德华·巴塞特",answer:"'Father of zoning' — major leader in developing early American zoning.",answerCn:"\"区划之父\"——美国早期区划的主要推动者。",detail:"Helped develop the 1916 NYC zoning code and the SZEA.",detailCn:"参与制定1916年纽约市区划法规和SZEA。"},
+  {cat:C.ZO,term:"Euclid v. Ambler Realty (1926)",termCn:"欧几里得诉安布勒房地产案（1926年）",answer:"U.S. Supreme Court case upholding zoning as a constitutional exercise of police power.",answerCn:"美国最高法院裁定区划是合宪的警察权力行使的案件。",detail:"Gave zoning strong legal legitimacy; enabled nationwide spread of zoning.",detailCn:"赋予区划强大的法律合法性；推动区划在全国推广。",showZoning:true},
+  {cat:C.ZO,term:"Euclidean zoning",termCn:"欧几里得式区划",answer:"Traditional district-based zoning separating residential, commercial, and industrial uses.",answerCn:"传统基于区域的区划，分离住宅、商业和工业用地。",detail:"Named after Euclid v. Ambler Realty (1926).",detailCn:"以欧几里得诉安布勒房地产案（1926年）命名。"},
+  {cat:C.ZO,term:"Setback / Ziggurat form",termCn:"退距要求 / 金字塔形",answer:"Buildings must step back as they rise — creating the stepped skyscraper form to preserve light and air.",answerCn:"建筑随高度增加而后退——形成阶梯形摩天楼以保护采光和通风。",detail:"A key feature of NYC's 1916 zoning code.",detailCn:"1916年纽约市区划法规的关键特征。"},
+  {cat:C.NR,term:"Clarence Perry — Neighborhood Unit",termCn:"克拉伦斯·佩里——邻里单元",answer:"Residential planning model organized around an elementary school, bounded by arterial roads.",answerCn:"以小学为中心、以干道为界的住宅规划模型。",detail:"Shops at edges; internal streets reduce through traffic.",detailCn:"商店位于边缘；内部街道减少过境交通。",showNU:true},
+  {cat:C.NR,term:"Regional Plan of New York (1929)",termCn:"纽约区域规划（1929年）",answer:"Major metropolitan-scale planning effort addressing transportation, housing, and regional growth.",answerCn:"在大都市尺度上解决交通、住房和区域增长问题的重要规划。",detail:"Showed that cities must be planned as interconnected regional systems.",detailCn:"表明城市必须作为相互联系的区域系统来规划。"},
+  {cat:C.NR,term:"Radburn, New Jersey",termCn:"拉德本，新泽西州",answer:"1928 planned community by Clarence Stein and Henry Wright; famous for superblocks and pedestrian-car separation.",answerCn:"1928年由克拉伦斯·斯坦和亨利·赖特设计的规划社区；以超级街区和人车分离著称。",detail:"Strongly influenced by Garden City ideas.",detailCn:"深受田园城市理念影响。"},
+  {cat:C.NR,term:"Lewis Mumford",termCn:"刘易斯·芒福德",answer:"Major American planning thinker; promoted Garden City and regional planning through the RPAA.",answerCn:"美国重要规划思想家；通过RPAA推广田园城市和区域规划理念。",detail:"Author of influential works on cities, technology, and culture.",detailCn:"撰写了关于城市、技术和文化的有影响力的著作。"},
+  {cat:C.SB,term:"Suburban Expansion",termCn:"郊区扩张",answer:"Growth of residential development outside central cities, driven by housing policy, automobile use, and infrastructure investment.",answerCn:"中心城市以外住宅开发的增长，由住房政策、汽车使用和基础设施投资驱动。",detail:"U.S. suburbanization was shaped by federal policy, not just private market forces.",detailCn:"美国郊区化由联邦政策塑造，而非仅由私人市场力量驱动。",showSuburban:true},
+  {cat:C.SB,term:"Three drivers of suburban expansion",termCn:"郊区扩张的三大驱动力",answer:"1. Housing finance policy (HOLC, FHA) · 2. Automobile policy · 3. Regional infrastructure investment",answerCn:"1. 住房金融政策（HOLC、FHA）· 2. 汽车政策 · 3. 区域基础设施投资",detail:"Together these fueled massive outward metropolitan growth in the 20th century.",detailCn:"三者共同推动了20世纪大规模的大都市向外扩张。",showSuburban:true},
+  {cat:C.SB,term:"Home Owners Loan Corporation (HOLC)",termCn:"房主贷款公司（HOLC）",answer:"Federal agency created in 1933 to refinance troubled home mortgages during the Great Depression.",answerCn:"1933年创立的联邦机构，在大萧条期间为问题住房抵押贷款再融资。",detail:"Helped shape housing finance and the federal role in homeownership.",detailCn:"帮助塑造了住房金融和联邦政府在房屋所有权中的角色。"},
+  {cat:C.SB,term:"National Housing Act of 1934",termCn:"1934年国家住房法",answer:"Federal law that created the Federal Housing Administration (FHA).",answerCn:"创建联邦住房管理局（FHA）的联邦法律。",detail:"Expanded mortgage access and standardized lending — fueling suburban home development.",detailCn:"扩大了抵押贷款获取渠道并标准化了贷款——推动郊区住宅开发。"},
+  {cat:C.SB,term:"Federal Housing Administration (FHA)",termCn:"联邦住房管理局（FHA）",answer:"Federal agency created in 1934 that expanded access to mortgage finance and encouraged homeownership.",answerCn:"1934年创建的联邦机构，扩大了抵押贷款融资渠道并鼓励房屋所有权。",detail:"Made mortgage lending easier and more standardized, helping suburban growth.",detailCn:"使抵押贷款更便捷和标准化，助推郊区增长。",showSuburban:true},
+  {cat:C.SB,term:"Greenbelt Towns",termCn:"绿带新城",answer:"Three New Deal planned communities inspired by Garden City ideas: Greenbelt (MD), Greenhills (OH), Greendale (WI).",answerCn:"三个受田园城市理念启发的新政规划社区：马里兰绿带、俄亥俄绿丘、威斯康星绿谷。",detail:"Federally planned communities combining open space, housing, and community design.",detailCn:"联邦规划的社区，融合开放空间、住房和社区设计。",showGC:true},
+  {cat:C.SB,term:"Greenbelt, Maryland",termCn:"马里兰绿带",answer:"Federally planned community near Washington, D.C., developed 1937 as part of the Greenbelt Towns program.",answerCn:"华盛顿特区附近的联邦规划社区，1937年作为绿带新城计划的一部分开发。",detail:"Applied Garden City principles to New Deal community building.",detailCn:"将田园城市原则应用于新政社区建设。"},
+  {cat:C.SB,term:"Greenhills, Ohio & Greendale, Wisconsin",termCn:"俄亥俄绿丘与威斯康星绿谷",answer:"Federally planned Greenbelt Towns: Greenhills near Cincinnati (1938), Greendale near Milwaukee (1938).",answerCn:"联邦规划的绿带新城：绿丘位于辛辛那提附近（1938年），绿谷位于密尔沃基附近（1938年）。",detail:"Together with Greenbelt MD, formed the three New Deal Greenbelt Towns.",detailCn:"与马里兰绿带共同构成新政三大绿带新城。"},
+  {cat:C.SB,term:"TVA — Tennessee Valley Authority",termCn:"田纳西河流域管理局（TVA）",answer:"New Deal regional development program; major example of large-scale infrastructure investment.",answerCn:"新政区域发展计划；大规模基础设施投资的重要案例。",detail:"Brought electricity, flood control, and economic development to a multi-state region.",detailCn:"为多州地区带来电力、防洪和经济发展。"},
+  {cat:C.SB,term:"Garden City connection to Greenbelt Towns",termCn:"田园城市理念与绿带新城的联系",answer:"Greenbelt Towns reflected Howard's ideas: planned communities, open space, and healthier residential environments.",answerCn:"绿带新城体现了霍华德的理念：规划社区、开放空间和更健康的居住环境。",detail:"Federal government applied Garden City thinking to Depression-era community building.",detailCn:"联邦政府将田园城市思想应用于大萧条时期的社区建设。",showGC:true},
+  {cat:C.SB,term:"Suburban expansion in one sentence",termCn:"郊区扩张一句话",answer:"Housing finance, automobile dependence, and regional infrastructure together fueled suburban growth in the U.S.",answerCn:"住房金融、汽车依赖和区域基础设施共同推动了美国的郊区增长。",detail:"Federal policy was the key driver — suburbanization was not a natural market outcome.",detailCn:"联邦政策是关键驱动力——郊区化并非自然市场结果。",showSuburban:true},
+  {cat:C.CP,term:"Full U.S. planning history arc",termCn:"美国规划史完整脉络",answer:"1785 survey → 1791 D.C. → 1862 distribute+educate → 1891 conserve → 1893 City Beautiful → 1916–1926 zoning → 1920s planning → 1930s suburbs+Garden Cities",answerCn:"1785测量→1791华盛顿→1862分配教育→1891保护→1893美化→1916区划→1920规划→1930郊区",detail:"Each era addressed different challenges in organizing and governing land and cities.",detailCn:"每个时代都应对了组织和管理土地与城市的不同挑战。",showTimeline:true},
+  {cat:C.CP,term:"Garden City vs. Greenbelt Towns vs. Suburb",termCn:"田园城市 vs. 绿带新城 vs. 郊区",answer:"Garden City: self-contained + greenbelt. Greenbelt Towns: federally planned Garden City-inspired communities. Suburb: car-dependent, reliant on central city.",answerCn:"田园城市：自给自足+绿带。绿带新城：联邦规划的田园城市灵感社区。郊区：依赖汽车，依附中心城市。",detail:"All three represent different approaches to residential settlement outside the urban core.",detailCn:"三者代表了城市核心区以外住宅定居的不同方式。",showGC:true},
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+// FIX: use index-based categories to avoid string embedding in onclick
+const categories = ["All", C.LM, C.LO, C.HA, C.MA, C.GR, C.EA, C.DC, C.CB, C.GC, C.ZO, C.NR, C.SB, C.CP];
+const tabLabels = {
+  "All":"All · 全部",[C.LM]:"Measurement",[C.LO]:"1785 Ordinance",
+  [C.HA]:"Homestead",[C.MA]:"Morrill",[C.GR]:"1891 Revision",
+  [C.EA]:"Enabling Acts",[C.DC]:"D.C. & Baroque",[C.CB]:"City Beautiful",
+  [C.GC]:"Garden City",[C.ZO]:"Zoning",[C.NR]:"Neighborhood/Regional",
+  [C.SB]:"Suburban",[C.CP]:"Compare"
+};
+
+let filtered=[...allCards], current=0, activeCatIdx=0;
+
+function getExtra(card){
+  if(card.showGrid) return townshipGridSVG;
+  if(card.showTimeline) return timelineSVG;
+  if(card.showShift) return policyShiftSVG;
+  if(card.showSZEA) return szeaScpeaSVG;
+  if(card.showDC) return dcBaroqueSVG;
+  if(card.showCB) return cityBeautifulSVG;
+  if(card.showGC) return gardenCitySVG;
+  if(card.showZoning) return zoningHistorySVG;
+  if(card.showNU) return neighborhoodUnitSVG;
+  if(card.showSuburban) return suburbanSVG;
+  return "";
+}
+
+function renderTabs(){
+  // KEY FIX: pass index (safe integer) not the raw string
+  document.getElementById("tabs").innerHTML = categories.map((c,i) =>
+    `<button class="tab ${i===activeCatIdx?'active':''}" onclick="setCategory(${i})">${tabLabels[c]}</button>`
+  ).join("");
+}
+
+function setCategory(idx){
+  activeCatIdx = idx;
+  const cat = categories[idx];
+  filtered = (cat === "All") ? [...allCards] : allCards.filter(c => c.cat === cat);
+  current = 0;
+  renderTabs();
+  renderCard();
+  // scroll active tab into view
+  const activeTab = document.querySelector('.tab.active');
+  if(activeTab) activeTab.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+}
+
+function renderCard(){
+  const card = filtered[current];
+  document.getElementById("front-cat").textContent = card.cat;
+  document.getElementById("front-term").textContent = card.term;
+  document.getElementById("front-cn").textContent = card.termCn;
+  document.getElementById("back-answer").textContent = card.answer;
+  document.getElementById("back-answer-cn").textContent = card.answerCn;
+  document.getElementById("back-detail").textContent = card.detail;
+  document.getElementById("back-detail-cn").textContent = card.detailCn;
+  document.getElementById("counter").textContent = `${current+1} / ${filtered.length}`;
+  document.getElementById("total-count").textContent = `${allCards.length} cards`;
+  document.getElementById("front-extra").innerHTML = getExtra(card);
+  document.getElementById("card").classList.remove("flipped");
+  // update progress bar
+  document.getElementById("progress-bar").style.width = `${((current+1)/filtered.length)*100}%`;
+}
+
+function flipCard(){ document.getElementById("card").classList.toggle("flipped"); }
+function next(){ current=(current+1)%filtered.length; renderCard(); }
+function prev(){ current=(current-1+filtered.length)%filtered.length; renderCard(); }
+
+// ── Button event listeners ────────────────────────────────────────────────────
+document.getElementById("card").addEventListener("click", flipCard);
+document.getElementById("next-btn").addEventListener("click", next);
+document.getElementById("prev-btn").addEventListener("click", prev);
+
+// ── Swipe gestures ────────────────────────────────────────────────────────────
+let touchStartX = 0, touchStartY = 0;
+const cardEl = document.getElementById("card");
+cardEl.addEventListener("touchstart", e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, {passive:true});
+cardEl.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if(Math.abs(dx) < 10 && Math.abs(dy) < 10){ flipCard(); return; }
+  if(Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40){
+    dx < 0 ? next() : prev();
+  }
+}, {passive:true});
+
+// ── Keyboard support ──────────────────────────────────────────────────────────
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowRight") next();
+  else if(e.key === "ArrowLeft") prev();
+  else if(e.key === " " || e.key === "Enter") { e.preventDefault(); flipCard(); }
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderTabs();
+renderCard();
+</script>
+</body>
+</html>
