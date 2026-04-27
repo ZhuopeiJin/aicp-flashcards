@@ -16,6 +16,7 @@
   --blue: #185FA5; --blue2: #378ADD; --blue3: #85B7EB; --blue4: #B5D4F4;
   --green: #1D9E75; --green-bg: #E1F5EE;
   --red: #C94B3B; --red-bg: #FAE5E2;
+  --purple: #5F4DB8; --purple-bg: #EEEDFE;
   --radius: 16px; --shadow: 0 4px 20px rgba(0,0,0,0.08);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -25,30 +26,37 @@ body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'S
 .app {
   max-width: 520px; margin: 0 auto;
   height: 100vh; height: 100dvh;
-  padding: 12px 14px env(safe-area-inset-bottom, 12px);
-  padding-top: calc(12px + env(safe-area-inset-top, 0));
+  padding: 10px 14px env(safe-area-inset-bottom, 10px);
+  padding-top: calc(10px + env(safe-area-inset-top, 0));
   display: flex; flex-direction: column;
 }
 
-.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-shrink: 0; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-shrink: 0; }
 .header-title { font-size: 15px; font-weight: 600; color: var(--text); }
-.header-count { font-size: 12px; color: var(--text3); }
+.header-count { font-size: 11px; color: var(--text3); }
 
-.tabs-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 10px; scrollbar-width: none; flex-shrink: 0; }
+.chapters { display: flex; gap: 6px; margin-bottom: 8px; flex-shrink: 0; }
+.chapter-btn { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2); font-size: 13px; font-weight: 600;
+  cursor: pointer; touch-action: manipulation; transition: all 0.15s; }
+.chapter-btn.active { background: var(--accent); color: var(--accent-light); border-color: var(--accent); }
+.chapter-btn.law.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+.tabs-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 8px; scrollbar-width: none; flex-shrink: 0; }
 .tabs-wrap::-webkit-scrollbar { display: none; }
 .tabs { display: flex; gap: 6px; padding-bottom: 4px; width: max-content; }
-.tab { padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border);
+.tab { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
   font-size: 12px; cursor: pointer; background: transparent; color: var(--text2);
   white-space: nowrap; transition: all 0.15s; touch-action: manipulation; }
 .tab.active { background: var(--accent); color: var(--accent-light); border-color: var(--accent); }
 .tab.test-tab { border-color: var(--green); color: var(--green); font-weight: 600; }
 .tab.test-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
 
-.progress-wrap { background: var(--border); border-radius: 4px; height: 4px; margin-bottom: 10px; flex-shrink: 0; overflow: hidden; }
+.progress-wrap { background: var(--border); border-radius: 4px; height: 4px; margin-bottom: 8px; flex-shrink: 0; overflow: hidden; }
 .progress-bar { height: 4px; border-radius: 4px; background: var(--blue); transition: width 0.3s; }
 .progress-bar.test { background: var(--green); }
 
-.card-area { perspective: 1000px; flex: 1; min-height: 0; margin-bottom: 10px; position: relative; }
+.card-area { perspective: 1000px; flex: 1; min-height: 0; margin-bottom: 8px; position: relative; }
 .card { width: 100%; height: 100%; position: relative; cursor: pointer;
   transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(.4,0,.2,1);
   touch-action: pan-y; user-select: none; }
@@ -56,19 +64,19 @@ body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'S
 .face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
   -webkit-backface-visibility: hidden; border-radius: var(--radius); display: flex;
   flex-direction: column; align-items: center; justify-content: center;
-  padding: 24px 20px; box-shadow: var(--shadow); overflow-y: auto; }
+  padding: 22px 18px; box-shadow: var(--shadow); overflow-y: auto; }
 .front { background: var(--card-bg); border: 1px solid var(--border); }
 .back { background: var(--back-bg); transform: rotateY(180deg); }
 
-.front-label { font-size: 10px; letter-spacing: 0.1em; color: var(--text3);
-  text-transform: uppercase; margin-bottom: 10px; text-align: center; }
-.front-term { font-size: 22px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.35; }
+.front-label { font-size: 10px; letter-spacing: 0.08em; color: var(--text3);
+  text-transform: uppercase; margin-bottom: 8px; text-align: center; }
+.front-term { font-size: 21px; font-weight: 600; color: var(--text); text-align: center; line-height: 1.35; }
 .front-cn { font-size: 14px; color: var(--text2); margin-top: 6px; text-align: center; }
-.back-answer { font-size: 16px; font-weight: 600; color: var(--blue4); text-align: center; line-height: 1.6; }
-.back-answer-cn { font-size: 14px; color: var(--blue3); margin-top: 4px; text-align: center; line-height: 1.5; }
-.divider { width: 40px; height: 1px; background: var(--blue); margin: 14px auto; }
-.back-detail { font-size: 13px; color: var(--blue3); text-align: center; line-height: 1.6; }
-.back-detail-cn { font-size: 12px; color: var(--blue2); margin-top: 4px; text-align: center; line-height: 1.6; }
+.back-answer { font-size: 15px; font-weight: 600; color: var(--blue4); text-align: center; line-height: 1.6; }
+.back-answer-cn { font-size: 13px; color: var(--blue3); margin-top: 4px; text-align: center; line-height: 1.5; }
+.divider { width: 40px; height: 1px; background: var(--blue); margin: 12px auto; }
+.back-detail { font-size: 12px; color: var(--blue3); text-align: center; line-height: 1.6; }
+.back-detail-cn { font-size: 11px; color: var(--blue2); margin-top: 4px; text-align: center; line-height: 1.6; }
 
 .done-screen { width: 100%; height: 100%; border-radius: var(--radius); background: var(--card-bg);
   border: 1px solid var(--border); box-shadow: var(--shadow); display: none;
@@ -83,22 +91,20 @@ body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'S
 .done-stats strong { color: var(--text); font-size: 16px; }
 .done-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .done-btn { padding: 12px 20px; border-radius: 12px; border: 1px solid var(--accent);
-  background: var(--accent); color: var(--accent-light); font-size: 14px; cursor: pointer;
-  font-weight: 500; }
+  background: var(--accent); color: var(--accent-light); font-size: 14px; cursor: pointer; font-weight: 500; }
 .done-btn.secondary { background: transparent; color: var(--accent); }
 
-.hint { font-size: 11px; color: var(--text3); text-align: center; margin-bottom: 10px; flex-shrink: 0; }
+.hint { font-size: 11px; color: var(--text3); text-align: center; margin-bottom: 8px; flex-shrink: 0; }
 
 .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
 .controls.hidden { display: none; }
-.nav-btn { flex: 1; padding: 13px 10px; border: 1px solid var(--border); border-radius: 12px;
-  background: var(--card-bg); color: var(--text); font-size: 15px; cursor: pointer;
-  touch-action: manipulation; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-  transition: background 0.15s; max-width: 140px; }
+.nav-btn { flex: 1; padding: 12px 10px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--card-bg); color: var(--text); font-size: 14px; cursor: pointer;
+  touch-action: manipulation; box-shadow: 0 2px 6px rgba(0,0,0,0.05); transition: background 0.15s; max-width: 140px; }
 .nav-btn:active { background: var(--accent-light); }
-.counter { font-size: 13px; color: var(--text2); text-align: center; flex: 1; }
+.counter { font-size: 12px; color: var(--text2); text-align: center; flex: 1; }
 
-.test-btn { flex: 1; padding: 15px 10px; border-radius: 12px; font-size: 15px; font-weight: 600;
+.test-btn { flex: 1; padding: 14px 10px; border-radius: 12px; font-size: 15px; font-weight: 600;
   cursor: pointer; touch-action: manipulation; transition: transform 0.1s; border: 1px solid; }
 .test-btn:active { transform: scale(0.97); }
 .forget-btn { background: var(--red-bg); color: var(--red); border-color: var(--red); }
@@ -122,6 +128,7 @@ body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'S
     <span class="header-title">AICP Flashcards · 双语版</span>
     <span id="total-count" class="header-count"></span>
   </div>
+  <div class="chapters" id="chapters"></div>
   <div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
   <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
   <div class="card-area">
@@ -164,7 +171,7 @@ body { background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'S
 </div>
 
 <script>
-// ── Inline visuals ────────────────────────────────────────────────────────────
+// ── Visuals: existing (history) ──────────────────────────────────────────────
 const townshipGridSVG = `<svg class="grid-svg" width="110" height="118" viewBox="0 0 110 118" xmlns="http://www.w3.org/2000/svg">${(()=>{const n=[[36,30,24,18,12,6],[35,29,23,17,11,5],[34,28,22,16,10,4],[33,27,21,15,9,3],[32,26,20,14,8,2],[31,25,19,13,7,1]];let s='';for(let r=0;r<6;r++)for(let c=0;c<6;c++){const v=n[r][c];s+=`<rect class="${v===16?'s16':'cell'}" x="${c*18+1}" y="${r*18+1}" width="17" height="17"/>`;s+=`<text x="${c*18+9.5}" y="${r*18+11}" text-anchor="middle">${v}</text>`;}return s;})()}<text x="55" y="112" text-anchor="middle" style="font-size:6px;fill:#185FA5;">Section 16 = School land 学校用地</text></svg>`;
 const policyShiftSVG=`<div style="margin-top:10px;display:flex;align-items:center;gap:10px;"><div style="font-size:11px;padding:5px 10px;border-radius:6px;background:#E6F1FB;color:#0C447C;text-align:center;">Disposal 处置<br>sell & distribute</div><span style="font-size:18px;color:#888;">→</span><div style="font-size:11px;padding:5px 10px;border-radius:6px;background:#EAF3DE;color:#27500A;text-align:center;">Conservation 保护<br>reserve & manage</div></div>`;
 const szeaScpeaSVG=`<div style="display:flex;align-items:stretch;gap:8px;margin-top:10px;width:100%;"><div style="flex:1;font-size:11px;padding:6px 8px;border-radius:6px;background:#EEEDFE;color:#3C3489;text-align:center;line-height:1.5;"><strong>SZEA</strong><br>Zoning authority 分区权限<br><span style="font-size:10px;">use, height, bulk, setbacks</span></div><div style="font-size:11px;color:#888;align-self:center;">vs</div><div style="flex:1;font-size:11px;padding:6px 8px;border-radius:6px;background:#E1F5EE;color:#085041;text-align:center;line-height:1.5;"><strong>SCPEA</strong><br>Planning authority 规划权限<br><span style="font-size:10px;">plans, commissions, maps</span></div></div>`;
@@ -176,7 +183,24 @@ const neighborhoodUnitSVG=`<svg width="120" height="100" viewBox="0 0 120 100" x
 const suburbanSVG=`<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;width:100%;"><div style="font-size:10px;color:#888;text-align:center;margin-bottom:2px;">Three drivers 郊区扩张三驱动</div><div style="display:flex;gap:6px;"><div style="flex:1;font-size:10px;padding:5px 6px;border-radius:6px;background:#FAEEDA;color:#633806;text-align:center;line-height:1.4;">Housing Finance<br>住房金融<br><span style="font-size:9px;">HOLC · FHA · NHA 1934</span></div><div style="flex:1;font-size:10px;padding:5px 6px;border-radius:6px;background:#E6F1FB;color:#0C447C;text-align:center;line-height:1.4;">Auto Policy<br>汽车政策<br><span style="font-size:9px;">Cars + highways</span></div><div style="flex:1;font-size:10px;padding:5px 6px;border-radius:6px;background:#EAF3DE;color:#27500A;text-align:center;line-height:1.4;">Infrastructure<br>基础设施<br><span style="font-size:9px;">Roads · utilities · TVA</span></div></div></div>`;
 const timelineSVG=`<div style="display:flex;flex-direction:column;gap:4px;margin-top:8px;width:100%;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1785</span><div style="width:6px;height:6px;border-radius:50%;background:#378ADD;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Land Ordinance 测量划分</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1893</span><div style="width:6px;height:6px;border-radius:50%;background:#EF9F27;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">City Beautiful 城市美化</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1916</span><div style="width:6px;height:6px;border-radius:50%;background:#7F77DD;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">NYC Zoning + Euclid 区划体系</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1933</span><div style="width:6px;height:6px;border-radius:50%;background:#D85A30;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">HOLC + FHA 郊区住房金融</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:38px;text-align:right;">1937</span><div style="width:6px;height:6px;border-radius:50%;background:#1D9E75;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Greenbelt Towns 绿带新城</span></div></div>`;
 
-// ── Data ──────────────────────────────────────────────────────────────────────
+// ── Visuals: planning law (new) ──────────────────────────────────────────────
+const policeVsEdSVG=`<div style="display:flex;align-items:stretch;gap:8px;margin-top:10px;width:100%;"><div style="flex:1;font-size:11px;padding:7px 8px;border-radius:6px;background:#E6F1FB;color:#0C447C;text-align:center;line-height:1.5;"><strong>Police Power</strong><br>警察权<br><span style="font-size:10px;">REGULATE 管制<br>no compensation 不补偿</span></div><div style="font-size:11px;color:#888;align-self:center;">vs</div><div style="flex:1;font-size:11px;padding:7px 8px;border-radius:6px;background:#FAEEDA;color:#633806;text-align:center;line-height:1.5;"><strong>Eminent Domain</strong><br>征收权<br><span style="font-size:10px;">TAKE 征收<br>just compensation 必须补偿</span></div></div>`;
+
+const amendmentsSVG=`<div style="display:flex;align-items:stretch;gap:8px;margin-top:10px;width:100%;"><div style="flex:1;font-size:11px;padding:7px 8px;border-radius:6px;background:#FAEEDA;color:#633806;text-align:center;line-height:1.5;"><strong>5th Amendment</strong><br>第五修正案<br><span style="font-size:10px;">Takings Clause<br>征收条款</span></div><div style="flex:1;font-size:11px;padding:7px 8px;border-radius:6px;background:#EEEDFE;color:#3C3489;text-align:center;line-height:1.5;"><strong>14th Amendment</strong><br>第十四修正案<br><span style="font-size:10px;">Due Process +<br>Equal Protection</span></div></div>`;
+
+const pennCentralSVG=`<div style="margin-top:10px;width:100%;"><div style="font-size:10px;color:#888;text-align:center;margin-bottom:4px;">Penn Central Balancing Test 平衡测试 (1978)</div><div style="display:flex;gap:5px;"><div style="flex:1;font-size:10px;padding:6px;border-radius:6px;background:#EEEDFE;color:#3C3489;text-align:center;line-height:1.4;"><strong>1.</strong><br>Economic<br>impact<br>经济影响</div><div style="flex:1;font-size:10px;padding:6px;border-radius:6px;background:#E6F1FB;color:#0C447C;text-align:center;line-height:1.4;"><strong>2.</strong><br>Investment<br>expectations<br>投资预期</div><div style="flex:1;font-size:10px;padding:6px;border-radius:6px;background:#EAF3DE;color:#27500A;text-align:center;line-height:1.4;"><strong>3.</strong><br>Character of<br>govt action<br>政府行为</div></div></div>`;
+
+const nollanDolanSVG=`<div style="margin-top:10px;display:flex;align-items:stretch;gap:6px;width:100%;"><div style="flex:1;font-size:11px;padding:7px;border-radius:6px;background:#E1F5EE;color:#085041;text-align:center;line-height:1.5;"><strong>Nollan (1987)</strong><br>NEXUS<br>关联<br><span style="font-size:9px;">essential connection<br>实质联系</span></div><span style="font-size:14px;color:#888;align-self:center;">+</span><div style="flex:1;font-size:11px;padding:7px;border-radius:6px;background:#FAEEDA;color:#633806;text-align:center;line-height:1.5;"><strong>Dolan (1994)</strong><br>PROPORTIONALITY<br>比例<br><span style="font-size:9px;">roughly proportional<br>大致成比例</span></div></div>`;
+
+const edTimelineSVG=`<div style="display:flex;flex-direction:column;gap:5px;margin-top:8px;width:100%;"><div style="font-size:10px;color:#888;text-align:center;margin-bottom:2px;">Public Use expansion 公共用途的扩展</div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:36px;text-align:right;">1954</span><div style="width:7px;height:7px;border-radius:50%;background:#D85A30;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Berman — blight 清除衰败</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:36px;text-align:right;">1984</span><div style="width:7px;height:7px;border-radius:50%;background:#7F77DD;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Midkiff — redistribution 重新分配</span></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:10px;font-weight:500;color:#555;min-width:36px;text-align:right;">2005</span><div style="width:7px;height:7px;border-radius:50%;background:#1D9E75;flex-shrink:0;"></div><span style="font-size:10px;color:#555;">Kelo — economic dev 经济发展</span></div></div>`;
+
+const takingsSpectrumSVG=`<div style="margin-top:10px;width:100%;"><div style="font-size:10px;color:#888;text-align:center;margin-bottom:4px;">Regulatory Takings Spectrum 管制性征收谱系</div><div style="display:flex;gap:4px;"><div style="flex:1;font-size:9px;padding:6px 4px;border-radius:6px;background:#EAF3DE;color:#27500A;text-align:center;line-height:1.3;">Valid<br>regulation<br>有效管制</div><div style="flex:1;font-size:9px;padding:6px 4px;border-radius:6px;background:#FAEEDA;color:#633806;text-align:center;line-height:1.3;">Penn Central<br>balancing<br>平衡测试</div><div style="flex:1;font-size:9px;padding:6px 4px;border-radius:6px;background:#FAE5E2;color:#712B13;text-align:center;line-height:1.3;">Lucas<br>total loss<br>全部丧失</div><div style="flex:1;font-size:9px;padding:6px 4px;border-radius:6px;background:#F5C0BB;color:#6A1F1F;text-align:center;line-height:1.3;">Direct<br>taking<br>直接征收</div></div></div>`;
+
+const zoningToolsSVG=`<div style="display:flex;align-items:stretch;gap:8px;margin-top:10px;width:100%;"><div style="flex:1;font-size:11px;padding:7px;border-radius:6px;background:#FAECE7;color:#712B13;text-align:center;line-height:1.5;"><strong>Variance</strong><br>例外许可<br><span style="font-size:10px;">hardship-based<br>困难为由</span></div><div style="flex:1;font-size:11px;padding:7px;border-radius:6px;background:#E1F5EE;color:#085041;text-align:center;line-height:1.5;"><strong>Conditional Use</strong><br>特殊用途许可<br><span style="font-size:10px;">conditions met<br>满足条件</span></div></div>`;
+
+const fairHousingSVG=`<div style="margin-top:10px;width:100%;"><div style="font-size:10px;color:#888;text-align:center;margin-bottom:4px;">FHA 1968 protected classes 受保护身份</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;">${["Race 种族","Color 肤色","Religion 宗教","Sex 性别","National origin 国籍","Familial status 家庭身份","Disability 残疾"].map(t=>`<span style="font-size:10px;padding:4px 8px;border-radius:10px;background:#EEEDFE;color:#3C3489;">${t}</span>`).join('')}</div></div>`;
+
+// ── Categories ────────────────────────────────────────────────────────────────
 const C={
   LM:"Land Measurement · 土地测量",LO:"Land Ordinance 1785 · 土地法令",
   HA:"Homestead Act 1862 · 宅地法",MA:"Morrill Act 1862 · 莫里尔法案",
@@ -188,7 +212,18 @@ const C={
   SB:"Suburban Expansion · 郊区扩张",CP:"Comparison · 法令比较"
 };
 
+const PL={
+  CONST:"Constitution · 宪法基础",
+  ZON:"Zoning Law · 区划法",
+  ED:"Eminent Domain · 征收权",
+  RT:"Regulatory Takings · 管制性征收",
+  GM:"Growth Management · 增长管理",
+  FH:"Fair Housing · 公平住房"
+};
+
+// ── All cards ─────────────────────────────────────────────────────────────────
 const allCards=[
+  // ── HISTORY chapter ──
   {cat:C.LM,term:"A Square Mile",termCn:"一平方英里",answer:"640 acres",answerCn:"640 英亩",detail:"Standard large land unit in US planning.",detailCn:"美国规划中的标准大面积单位。"},
   {cat:C.LM,term:"An Acre",termCn:"一英亩",answer:"43,560 square feet",answerCn:"43,560 平方英尺",detail:"Basic unit of land measurement in US planning.",detailCn:"美国规划中最基本的土地面积单位。"},
   {cat:C.LM,term:"A Hectare",termCn:"一公顷（公制）",answer:"10,000 sq meters (100m × 100m) = 2.47 acres",answerCn:"10,000 平方米 = 2.47 英亩",detail:"Metric equivalent of an acre.",detailCn:"公制中对应英亩的面积单位。"},
@@ -243,39 +278,136 @@ const allCards=[
   {cat:C.SB,term:"Suburban expansion in one sentence",termCn:"郊区扩张一句话",answer:"Housing finance, automobile dependence, and regional infrastructure together fueled suburban growth in the U.S.",answerCn:"住房金融、汽车依赖和区域基础设施共同推动了美国的郊区增长。",detail:"Federal policy was the key driver — suburbanization was not a natural market outcome.",detailCn:"联邦政策是关键驱动力——郊区化并非自然市场结果。",showSuburban:true},
   {cat:C.CP,term:"Full U.S. planning history arc",termCn:"美国规划史完整脉络",answer:"1785 survey → 1791 D.C. → 1862 distribute+educate → 1891 conserve → 1893 City Beautiful → 1916–1926 zoning → 1920s planning → 1930s suburbs+Garden Cities",answerCn:"1785测量→1791华盛顿→1862分配教育→1891保护→1893美化→1916区划→1920规划→1930郊区",detail:"Each era addressed different challenges in organizing and governing land and cities.",detailCn:"每个时代都应对了组织和管理土地与城市的不同挑战。",showTimeline:true},
   {cat:C.CP,term:"Garden City vs. Greenbelt Towns vs. Suburb",termCn:"田园城市 vs. 绿带新城 vs. 郊区",answer:"Garden City: self-contained + greenbelt. Greenbelt Towns: federally planned Garden City-inspired communities. Suburb: car-dependent, reliant on central city.",answerCn:"田园城市：自给自足+绿带。绿带新城：联邦规划的田园城市灵感社区。郊区：依赖汽车，依附中心城市。",detail:"All three represent different approaches to residential settlement outside the urban core.",detailCn:"三者代表了城市核心区以外住宅定居的不同方式。",showGC:true},
+
+  // ── PLANNING LAW chapter: Constitution ──
+  {cat:PL.CONST,term:"Land Use and the Constitution",termCn:"土地使用与宪法",answer:"The study of how constitutional law shapes zoning, takings, eminent domain, housing, and local land-use controls.",answerCn:"研究宪法如何影响 zoning、takings、征收、住房和地方土地管制的领域。",detail:"Constitutional law sets the outer limits of what planners and local governments can do.",detailCn:"宪法决定了规划师和地方政府能做什么的外部边界。"},
+  {cat:PL.CONST,term:"Core constitutional question in planning",termCn:"规划中的核心宪法问题",answer:"When is government land-use regulation a valid exercise of police power, and when does it become unconstitutional or compensable?",answerCn:"政府的土地使用管制何时属于合法的 police power，何时变成违宪或需要补偿？",detail:"This question runs through nearly every major planning law case.",detailCn:"几乎所有重要的规划法案件都围绕这个问题展开。"},
+  {cat:PL.CONST,term:"Police power",termCn:"警察权",answer:"The authority of government to regulate land use for health, safety, morals, and general welfare.",answerCn:"政府为了健康、安全、道德和公共福利而管理土地使用的权力。",detail:"The legal foundation of zoning and most land-use regulation.",detailCn:"是 zoning 和大多数土地使用管制的法律基础。"},
+  {cat:PL.CONST,term:"Why police power matters in planning",termCn:"为什么 police power 对规划重要",answer:"It is the legal basis for zoning, subdivision control, building codes, setbacks, density rules, and nuisance regulation.",answerCn:"它是 zoning、分区控制、建筑规范、退界、密度规定和 nuisance 管制的法律基础。",detail:"Without police power authority, local land-use regulation has no legal foundation.",detailCn:"没有 police power，地方土地使用管制就没有法律依据。"},
+  {cat:PL.CONST,term:"Fifth Amendment Takings Clause",termCn:"第五修正案征收条款",answer:"Private property shall not be taken for public use without just compensation.",answerCn:"政府为了公共用途征收私人财产时必须给予公正补偿。",detail:"Foundation for both eminent domain and regulatory takings law.",detailCn:"是 eminent domain 和 regulatory takings 法的共同基础。",showAmendments:true},
+  {cat:PL.CONST,term:"Why the Takings Clause matters",termCn:"Takings Clause 的重要性",answer:"It limits how far government can go in regulating or taking private property.",answerCn:"限制政府在管制或征收私人财产时能走多远。",detail:"If a regulation goes too far, the government may have to pay compensation.",detailCn:"如果管制走得太远，政府可能必须支付补偿。"},
+  {cat:PL.CONST,term:"14th Amendment: Due Process & Equal Protection",termCn:"第十四修正案：正当程序与平等保护",answer:"States may not deprive people of life, liberty, or property without due process, and may not deny equal protection of the laws.",answerCn:"州和地方政府不得未经正当程序剥夺生命、自由或财产，也不得拒绝法律的平等保护。",detail:"Core legal basis for zoning, land-use fairness, and discrimination cases.",detailCn:"是 zoning、土地使用公平和歧视案件的核心法律基础。",showAmendments:true},
+  {cat:PL.CONST,term:"14th Amendment: Due Process",termCn:"第十四修正案：正当程序",answer:"Constitutional protection against arbitrary or procedurally unfair state and local government action.",answerCn:"宪法对州和地方政府任意或程序不公行为的保护。",detail:"Decisions must be rational, lawful, and follow fair procedures.",detailCn:"决策必须理性、合法并遵循公平程序。"},
+  {cat:PL.CONST,term:"14th Amendment: Equal Protection",termCn:"第十四修正案：平等保护",answer:"Constitutional protection against discriminatory treatment by state and local governments.",answerCn:"宪法对州和地方政府歧视性对待的保护。",detail:"Zoning and housing decisions cannot unlawfully discriminate against particular groups.",detailCn:"Zoning 和住房决策不能违法歧视特定群体。"},
+  {cat:PL.CONST,term:"Due process in planning",termCn:"规划中的正当程序",answer:"Local land-use decisions must be rational, lawful, and follow fair procedures.",answerCn:"地方土地决策必须理性、合法并遵循公平程序。",detail:"Includes proper notice, hearings, written findings, and chance to be heard.",detailCn:"包括适当通知、听证、书面裁决和被听证的机会。"},
+  {cat:PL.CONST,term:"Equal protection in planning",termCn:"规划中的平等保护",answer:"Zoning and housing decisions cannot unlawfully discriminate against particular groups.",answerCn:"Zoning 和住房决策不能违法歧视特定群体。",detail:"Plaintiffs typically must show discriminatory intent (Arlington Heights), not just impact.",detailCn:"原告通常必须证明歧视意图（Arlington Heights），仅有歧视性结果不够。"},
+
+  // ── PLANNING LAW chapter: Zoning ──
+  {cat:PL.ZON,term:"Zoning",termCn:"区划",answer:"A land-use regulation system that divides land into districts and controls use, density, height, setbacks, and related development standards.",answerCn:"把土地分成不同分区并控制用途、密度、高度、退界等开发标准的土地管理制度。",detail:"The most common local land-use tool in the U.S.",detailCn:"美国最常见的地方土地管理工具。"},
+  {cat:PL.ZON,term:"Purpose of zoning",termCn:"区划的目的",answer:"To separate incompatible uses, guide development form, protect public welfare, and create orderly land-use patterns.",answerCn:"分隔不相容用途、引导开发形态、保护公共利益并形成有序的土地使用格局。",detail:"Justified under police power for health, safety, morals, and general welfare.",detailCn:"基于 police power 为健康、安全、道德和公共福利而正当化。"},
+  {cat:PL.ZON,term:"Euclidean zoning",termCn:"欧几里得式区划",answer:"Traditional district-based zoning that separates land uses into residential, commercial, and industrial categories.",answerCn:"传统的用途分离型 zoning，把土地划分为住宅、商业和工业等不同分区。",detail:"Named after Village of Euclid v. Ambler Realty (1926).",detailCn:"以 Village of Euclid v. Ambler Realty（1926年）案命名。"},
+  {cat:PL.ZON,term:"Village of Euclid v. Ambler Realty (1926)",termCn:"欧几里得诉安布勒房地产案（1926年）",answer:"Landmark Supreme Court case upholding zoning as a constitutional exercise of police power, as long as it is not clearly arbitrary or unreasonable.",answerCn:"最高法院里程碑判例，确认 zoning 是合宪的 police power 行使，只要不明显任意或不合理。",detail:"Must relate to health, safety, morals, or general welfare.",detailCn:"必须与健康、安全、道德或公共福利相关。"},
+  {cat:PL.ZON,term:"Easy memory: Euclid",termCn:"记忆口诀：Euclid",answer:"Euclid = zoning upheld.",answerCn:"Euclid = zoning 合宪。",detail:"This case is the constitutional foundation for zoning in the U.S.",detailCn:"该案是美国 zoning 制度的宪法基础。"},
+  {cat:PL.ZON,term:"Variance",termCn:"例外许可（Variance）",answer:"Permission to deviate from a zoning standard because of hardship or unique property conditions.",answerCn:"在特殊困难或地块独特条件下，对 zoning 标准给予的例外许可。",detail:"Granted by zoning board of appeals based on hardship findings.",detailCn:"由 zoning 上诉委员会基于困难认定授予。",showZoningTools:true},
+  {cat:PL.ZON,term:"Conditional / special use permit",termCn:"特殊用途许可",answer:"A use allowed only if specific standards or conditions are met.",answerCn:"只有满足特定条件才能批准的用途。",detail:"Different from variance — the use is allowed by ordinance, just conditional.",detailCn:"与 variance 不同——该用途本身是法规允许的，只是有附加条件。",showZoningTools:true},
+  {cat:PL.ZON,term:"Nonconforming use",termCn:"不符合现行 zoning 的合法用途",answer:"A lawful existing use that does not conform to current zoning rules but is allowed to continue.",answerCn:"原本合法存在、但现在不符合现行 zoning 的用途，通常仍可继续存在。",detail:"Often called 'grandfathered' uses; may be subject to amortization.",detailCn:"常被称为 'grandfathered' 用途；可能受到摊销规则影响。"},
+  {cat:PL.ZON,term:"Rezoning",termCn:"区划重新分类",answer:"A legislative change to the zoning classification of land.",answerCn:"对某块土地 zoning 分类的立法性调整。",detail:"Differs from variance, which is administrative rather than legislative.",detailCn:"与 variance（行政性质）不同，rezoning 是立法行为。"},
+  {cat:PL.ZON,term:"Height, bulk, setback controls",termCn:"高度、体量和退界控制",answer:"Zoning rules regulating building size, form, and placement on a lot.",answerCn:"zoning 中对建筑尺寸、形态和位置的规定。",detail:"Controls light, air, privacy, and neighborhood character.",detailCn:"控制采光、通风、隐私和街区特征。"},
+  {cat:PL.ZON,term:"State zoning enabling act",termCn:"州分区授权法",answer:"A state law authorizing local governments to adopt zoning regulations.",answerCn:"授权地方政府实施 zoning 的州法律。",detail:"Without state authorization, local zoning typically lacks legal authority.",detailCn:"没有州授权，地方 zoning 通常缺乏法律依据。"},
+  {cat:PL.ZON,term:"Why enabling acts matter",termCn:"为什么授权法重要",answer:"Local governments usually cannot zone unless state law gives them authority to do so.",answerCn:"地方政府通常只有在州法授权下才能实施 zoning。",detail:"This reflects the Dillon's Rule principle in many states.",detailCn:"这在许多州体现为 Dillon's Rule 原则。"},
+  {cat:PL.ZON,term:"SZEA — Standard State Zoning Enabling Act",termCn:"SZEA 标准州分区授权法",answer:"A model 1920s law that helped states authorize local zoning.",answerCn:"1920年代的标准州分区授权法，帮助各州建立地方 zoning 的法律框架。",detail:"First printed 1924, revised 1926. Sponsored by Herbert Hoover.",detailCn:"1924年首次印发，1926年修订。由赫伯特·胡佛主导推动。",showSZEA:true},
+  {cat:PL.ZON,term:"SCPEA — Standard City Planning Enabling Act",termCn:"SCPEA 标准城市规划授权法",answer:"A model law that helped cities establish planning commissions and planning functions.",answerCn:"帮助城市建立规划委员会和规划职能的标准授权法。",detail:"Supported master plans, subdivision regulation, and official maps.",detailCn:"支持总体规划、土地细分管理和官方地图。",showSZEA:true},
+  {cat:PL.ZON,term:"Consistency doctrine",termCn:"一致性原则",answer:"The principle that zoning and land-use decisions should be consistent with the adopted comprehensive plan.",answerCn:"zoning 和土地使用决策应与已采纳的综合规划保持一致。",detail:"Strength of doctrine varies by state.",detailCn:"该原则的强度因州而异。"},
+  {cat:PL.ZON,term:"Why consistency doctrine matters",termCn:"为什么一致性原则重要",answer:"It links long-range planning to day-to-day zoning decisions and improves legal defensibility.",answerCn:"把长期规划和日常 zoning 决策联系起来，也增强法律上的可辩护性。",detail:"Helps protect zoning decisions from arbitrary-and-capricious challenges.",detailCn:"帮助 zoning 决策抵御任意性挑战。"},
+  {cat:PL.ZON,term:"Why zoning law matters in AICP",termCn:"为什么 zoning 法在AICP中重要",answer:"Zoning is the most common local land-use tool and the main legal instrument planners work with in practice.",answerCn:"Zoning 是最常见的地方土地管理工具，也是规划师实际工作中最主要的法律工具。",detail:"Many AICP exam questions involve applying zoning concepts to scenarios.",detailCn:"AICP 考试中许多题目涉及将 zoning 概念应用于实际场景。"},
+
+  // ── PLANNING LAW chapter: Eminent Domain ──
+  {cat:PL.ED,term:"Police power vs. eminent domain",termCn:"警察权与征收权",answer:"Police power REGULATES property without taking ownership. Eminent domain TAKES property for public use with just compensation.",answerCn:"Police power 是管制（不取得产权）；Eminent domain 是征收（必须补偿）。",detail:"Police power = regulate. Eminent domain = take.",detailCn:"核心区别：前者管制，后者征收。",showPoliceVsEd:true},
+  {cat:PL.ED,term:"Examples of police power",termCn:"Police power 的实例",answer:"Zoning, building codes, setbacks, environmental rules, subdivision regulations, sign controls.",answerCn:"Zoning、建筑规范、退界、环境规定、分区规则和标志控制。",detail:"All restrict use without transferring ownership.",detailCn:"都是限制使用而不转移产权。"},
+  {cat:PL.ED,term:"Eminent domain",termCn:"征收权",answer:"The power of government to take private property for public use with just compensation.",answerCn:"政府为了公共用途征收私人财产并支付公正补偿的权力。",detail:"Authorized by the Fifth Amendment Takings Clause.",detailCn:"由第五修正案征收条款授权。"},
+  {cat:PL.ED,term:"Main difference: regulate vs. take",termCn:"两者核心区别",answer:"Police power regulates; eminent domain takes.",answerCn:"Police power 是管制；eminent domain 是征收。",detail:"Compensation usually required for eminent domain, not for ordinary police power.",detailCn:"Eminent domain 通常需要补偿；普通 police power 不需要。",showPoliceVsEd:true},
+  {cat:PL.ED,term:"When compensation is required",termCn:"何时需要补偿",answer:"When government takes property through eminent domain, OR when regulation goes so far that it becomes a taking.",answerCn:"当政府通过 eminent domain 征收时，或当 regulation 严重到构成 taking 时。",detail:"The latter is called a 'regulatory taking.'",detailCn:"后者称为 'regulatory taking'（管制性征收）。"},
+  {cat:PL.ED,term:"Public use",termCn:"公共用途",answer:"The constitutional requirement that eminent domain must serve a public use or public purpose.",answerCn:"征收必须服务于公共用途或公共目的的宪法要求。",detail:"Modern interpretation is broad — includes blight clearance and economic development.",detailCn:"现代解释较宽泛——包括清除衰败和经济发展。"},
+  {cat:PL.ED,term:"Just compensation",termCn:"公正补偿",answer:"The payment government must provide when private property is taken for public use.",answerCn:"政府征收私人财产时必须支付的公正补偿。",detail:"Typically based on fair market value at time of taking.",detailCn:"通常以征收时的公平市场价值为基础。"},
+  {cat:PL.ED,term:"Berman v. Parker (1954)",termCn:"伯曼诉帕克案（1954年）",answer:"Eminent domain case holding that redevelopment and blight removal can qualify as a valid public purpose.",answerCn:"判决 redevelopment 和清除衰败区域可以构成有效公共目的。",detail:"Easy memory: Berman = redevelopment / blight clearance. 记忆口诀：Berman = 更新/清除衰败。",detailCn:"扩大了 'public use' 的解释。",showEdTimeline:true},
+  {cat:PL.ED,term:"Hawaii Housing Authority v. Midkiff (1984)",termCn:"夏威夷住房局诉米德基夫案（1984年）",answer:"Eminent domain case holding that reducing concentrated land ownership can satisfy the public use requirement.",answerCn:"判决为了打破土地过度集中而征收，可以符合 public use。",detail:"Easy memory: Midkiff = redistribution. 记忆口诀：Midkiff = 重新分配。",detailCn:"进一步扩展了 public use 的范围。",showEdTimeline:true},
+  {cat:PL.ED,term:"Kelo v. City of New London (2005)",termCn:"凯洛诉新伦敦市案（2005年）",answer:"Eminent domain case holding that economic development under a comprehensive redevelopment plan can count as public use.",answerCn:"判决综合经济发展计划下的征收也可能符合 public use。",detail:"Easy memory: Kelo = economic development. 记忆口诀：Kelo = 经济发展。",detailCn:"引发广泛公众反对，许多州随后立法限制此类征收。",showEdTimeline:true},
+  {cat:PL.ED,term:"Easy memory: eminent domain cases",termCn:"征收案件记忆口诀",answer:"Berman = redevelopment; Midkiff = redistribution; Kelo = economic development.",answerCn:"Berman = 更新；Midkiff = 重新分配；Kelo = 经济发展。",detail:"All three expanded 'public use' beyond the literal meaning.",detailCn:"三者都扩展了 'public use' 的字面含义。",showEdTimeline:true},
+
+  // ── PLANNING LAW chapter: Regulatory Takings ──
+  {cat:PL.RT,term:"Regulatory taking",termCn:"管制性征收",answer:"A regulation so severe that it is treated like a compensable taking.",answerCn:"管制严重到被视为需要补偿的征收。",detail:"Even without physical taking, government may owe compensation.",detailCn:"即使没有物理征收，政府也可能需要支付补偿。",showTakingsSpectrum:true},
+  {cat:PL.RT,term:"Penn Central Transportation Co. v. NYC (1978)",termCn:"宾州中央运输公司诉纽约市案（1978年）",answer:"Major regulatory takings case using a balancing approach to evaluate when regulation goes too far.",answerCn:"重要 regulatory takings 案，采用平衡方法评估管制是否走得太远。",detail:"Involved Grand Central Terminal landmark designation.",detailCn:"涉及大中央车站的历史地标指定。",showPennCentral:true},
+  {cat:PL.RT,term:"Penn Central balancing test",termCn:"Penn Central 平衡测试",answer:"Three factors: (1) economic impact, (2) interference with investment-backed expectations, (3) character of the government action.",answerCn:"三个因素：(1) 经济影响、(2) 对投资预期的干扰、(3) 政府行为的性质。",detail:"Easy memory: Penn Central = balancing test. 记忆口诀：Penn Central = 平衡测试。",detailCn:"是 regulatory takings 分析的核心框架。",showPennCentral:true},
+  {cat:PL.RT,term:"Lucas v. South Carolina Coastal Council (1992)",termCn:"卢卡斯诉南卡海岸委员会案（1992年）",answer:"When regulation deprives land of all economically beneficial use, it is generally a taking — unless background nuisance or property law already prohibited that use.",answerCn:"如果 regulation 让土地失去全部经济可行用途，通常构成 taking；除非州法的 nuisance 或财产原则原本就禁止该用途。",detail:"Easy memory: Lucas = all economic use lost. 记忆口诀：Lucas = 全部经济用途丧失。",detailCn:"是 'categorical' takings 规则的代表案。",showTakingsSpectrum:true},
+  {cat:PL.RT,term:"Nollan v. California Coastal Commission (1987)",termCn:"诺兰诉加州海岸委员会案（1987年）",answer:"Permit conditions (exactions) must have an essential nexus to the legitimate government interest being advanced.",answerCn:"许可附加条件必须与所推进的合法政府利益之间有实质关联。",detail:"Easy memory: Nollan = nexus. 记忆口诀：Nollan = 关联。",detailCn:"开启了 exactions 的现代审查框架。",showNollanDolan:true},
+  {cat:PL.RT,term:"Dolan v. City of Tigard (1994)",termCn:"多兰诉提加德市案（1994年）",answer:"Permit conditions (exactions) must be roughly proportional to the impact of the proposed development.",answerCn:"许可附加条件必须与拟开发的影响大致成比例。",detail:"Easy memory: Dolan = proportionality. 记忆口诀：Dolan = 比例。",detailCn:"与 Nollan 共同构成 exactions 的两步审查。",showNollanDolan:true},
+  {cat:PL.RT,term:"Agins v. City of Tiburon (1980)",termCn:"埃金斯诉提布隆市案（1980年）",answer:"Early takings case that upheld zoning, associated with the older 'substantially advances' test (later rejected in Lingle v. Chevron).",answerCn:"较早的 takings 案，与旧的 'substantially advances' 测试相关，后在 Lingle v. Chevron 被推翻。",detail:"Often appears as historical exam knowledge.",detailCn:"常作为历史性考试知识点出现。"},
+  {cat:PL.RT,term:"Easy memory: takings cases",termCn:"Takings 案件记忆口诀",answer:"Penn Central = balancing; Lucas = all use lost; Nollan = nexus; Dolan = proportionality.",answerCn:"Penn Central = 平衡；Lucas = 全部用途丧失；Nollan = 关联；Dolan = 比例。",detail:"Memorize this — it covers most regulatory takings exam questions.",detailCn:"记住这个口诀——覆盖了大多数 regulatory takings 考题。",showTakingsSpectrum:true},
+
+  // ── PLANNING LAW chapter: Growth Management ──
+  {cat:PL.GM,term:"Growth management",termCn:"增长管理",answer:"Planning tools used to control the timing, location, pace, and capacity of development.",answerCn:"控制开发时序、位置、速度和承载能力的规划工具。",detail:"Aims to prevent sprawl and align growth with infrastructure capacity.",detailCn:"旨在防止蔓延、使增长与基础设施容量同步。"},
+  {cat:PL.GM,term:"Growth management tools",termCn:"增长管理工具",answer:"Urban growth boundaries, phased growth, concurrency, adequate public facilities ordinances, infrastructure-linked approvals.",answerCn:"城市增长边界、分阶段开发、并发要求、充足公共设施条例、与基础设施挂钩的审批。",detail:"Oregon and Florida are well-known for state-mandated growth management.",detailCn:"俄勒冈州和佛罗里达州以州层面强制的增长管理著称。"},
+  {cat:PL.GM,term:"Why growth management matters legally",termCn:"为什么增长管理在法律上重要",answer:"Strong growth controls can trigger property-rights and takings challenges if they go too far.",answerCn:"如果控制过严，可能引发财产权和 takings 诉讼。",detail:"Must balance public interest with constitutional limits.",detailCn:"必须在公共利益和宪法限制之间取得平衡。"},
+  {cat:PL.GM,term:"Coming to nuisance",termCn:"靠近 nuisance",answer:"A doctrine suggesting that a person who moves near an already existing nuisance-like activity may have weaker grounds to complain.",answerCn:"一个人搬到原本已存在的 nuisance-like use 附近后再去投诉，主张可能较弱。",detail:"Affects how courts weigh land-use compatibility disputes.",detailCn:"影响法院在土地兼容性纠纷中的衡量方式。"},
+  {cat:PL.GM,term:"Examples: coming to nuisance",termCn:"Coming to nuisance 实例",answer:"New housing built near farms, airports, industrial sites, or long-existing activities.",answerCn:"新住宅建在农场、机场、工业区或长期存在的 use 附近。",detail:"Right-to-farm laws often codify this principle for agricultural areas.",detailCn:"Right-to-farm 法律常将该原则编入法典以保护农业区。"},
+  {cat:PL.GM,term:"Why coming to nuisance matters",termCn:"为什么 Coming to nuisance 对规划重要",answer:"Often appears in agricultural, industrial, and suburban edge land-use conflicts.",answerCn:"常出现在农业、工业和郊区边缘的兼容性冲突中。",detail:"Planners use buffers, disclosure rules, and right-to-farm laws to manage it.",detailCn:"规划师使用缓冲区、披露规则和 right-to-farm 法律来管理这类冲突。"},
+
+  // ── PLANNING LAW chapter: Fair Housing ──
+  {cat:PL.FH,term:"Fair Housing Act of 1968",termCn:"1968年公平住房法",answer:"Federal law prohibiting discrimination in renting, buying, mortgage lending, and housing assistance based on race, color, religion, sex, national origin, familial status, or disability.",answerCn:"禁止在租房、买房、贷款和住房援助中基于受保护身份歧视的联邦法律。",detail:"Core anti-discrimination law in U.S. housing.",detailCn:"美国住房领域最核心的反歧视法律。",showFairHousing:true},
+  {cat:PL.FH,term:"Shelley v. Kraemer (1948)",termCn:"谢利诉克雷默案（1948年）",answer:"Courts may not enforce racially restrictive covenants — judicial enforcement is unconstitutional state action.",answerCn:"法院不能执行带有种族限制的 covenant，因为司法执行属于违宪的政府行为。",detail:"Easy memory: Shelley = no court enforcement of racist covenants.",detailCn:"记忆口诀：Shelley = 法院不执行种族限制条款。"},
+  {cat:PL.FH,term:"Arlington Heights v. Metropolitan Housing (1977)",termCn:"阿灵顿高地诉大都会住房案（1977年）",answer:"For Equal Protection claims, discriminatory impact alone is not enough — plaintiffs must show discriminatory intent or purpose.",answerCn:"对于 Equal Protection 主张，仅有歧视性结果不够——还要证明歧视意图或目的。",detail:"Easy memory: Arlington Heights = impact alone not enough.",detailCn:"记忆口诀：Arlington Heights = 仅有结果不够。"},
+  {cat:PL.FH,term:"Fair housing in planning",termCn:"规划中的公平住房",answer:"Zoning, housing, and land-use decisions must not unlawfully discriminate or exclude protected groups.",answerCn:"Zoning、住房和土地使用决策不能违法歧视或排斥受保护群体。",detail:"HUD-funded jurisdictions must affirmatively further fair housing.",detailCn:"接受HUD资金的地区还须积极促进公平住房。"},
+  {cat:PL.FH,term:"State housing laws",termCn:"州住房法",answer:"State laws regulating affordable housing, exclusionary zoning, ADUs, multifamily housing, fair housing enforcement, and housing supply requirements.",answerCn:"涉及可负担住房、排他性 zoning、ADU、多户住宅、公平住房执行和住房供给要求的州法律。",detail:"California, Massachusetts, and New Jersey have notable state housing reforms.",detailCn:"加州、麻省和新泽西的州住房改革较为知名。"},
+  {cat:PL.FH,term:"Exclusionary zoning",termCn:"排他性区划",answer:"Zoning rules that indirectly or directly exclude certain households or housing types — often low-income or multifamily housing.",answerCn:"通过 zoning 直接或间接排斥某些人群或住房类型，常见于低收入或多户住宅。",detail:"Examples: large minimum lot sizes, single-family-only districts, bans on multifamily.",detailCn:"例如：大面积最小地块、仅限单户住宅的分区、禁止多户住宅。"},
+  {cat:PL.FH,term:"Why state housing/zoning law matters in AICP",termCn:"为什么州住房和 zoning 法在AICP中重要",answer:"Actual planning authority, housing reform, and zoning implementation often depend on state law.",answerCn:"实际的规划授权、住房改革和 zoning 落地通常都依赖州法。",detail:"State preemption laws increasingly shape local housing decisions.",detailCn:"州的优先适用法律日益塑造地方住房决策。"},
 ];
 
-// ── Categories (with Test as special last tab) ────────────────────────────────
+// ── Chapters & sub-tabs ──────────────────────────────────────────────────────
 const TEST_TAB = "__TEST__";
-const categories = ["All", C.LM, C.LO, C.HA, C.MA, C.GR, C.EA, C.DC, C.CB, C.GC, C.ZO, C.NR, C.SB, C.CP, TEST_TAB];
+
+const chapters = [
+  {
+    id: "HIST",
+    name: "History 规划史",
+    catKeys: ["All", C.LM, C.LO, C.HA, C.MA, C.GR, C.EA, C.DC, C.CB, C.GC, C.ZO, C.NR, C.SB, C.CP, TEST_TAB]
+  },
+  {
+    id: "LAW",
+    name: "Law 规划法",
+    catKeys: ["All", PL.CONST, PL.ZON, PL.ED, PL.RT, PL.GM, PL.FH, TEST_TAB]
+  }
+];
+
 const tabLabels = {
-  "All":"All · 全部",[C.LM]:"Measurement",[C.LO]:"1785 Ordinance",
-  [C.HA]:"Homestead",[C.MA]:"Morrill",[C.GR]:"1891 Revision",
-  [C.EA]:"Enabling Acts",[C.DC]:"D.C. & Baroque",[C.CB]:"City Beautiful",
-  [C.GC]:"Garden City",[C.ZO]:"Zoning",[C.NR]:"Neighborhood/Regional",
-  [C.SB]:"Suburban",[C.CP]:"Compare",[TEST_TAB]:"Test · 测试"
+  "All":"All · 全部",[TEST_TAB]:"Test · 测试",
+  [C.LM]:"Measurement",[C.LO]:"1785 Ordinance",[C.HA]:"Homestead",
+  [C.MA]:"Morrill",[C.GR]:"1891 Revision",[C.EA]:"Enabling Acts",
+  [C.DC]:"D.C. & Baroque",[C.CB]:"City Beautiful",[C.GC]:"Garden City",
+  [C.ZO]:"Zoning History",[C.NR]:"Neighborhood/Regional",[C.SB]:"Suburban",
+  [C.CP]:"Compare",
+  [PL.CONST]:"Constitution 宪法",[PL.ZON]:"Zoning 区划",[PL.ED]:"Eminent Domain 征收",
+  [PL.RT]:"Reg. Takings 管制征收",[PL.GM]:"Growth Mgmt 增长管理",[PL.FH]:"Fair Housing 公平住房"
 };
 
 // ── State ─────────────────────────────────────────────────────────────────────
-let filtered = [...allCards];
+let activeChapterIdx = 0;
+let chapterStates = chapters.map(() => ({ activeCatIdx: 0, lastBrowseCatIdx: 0 }));
+let filtered = [];
 let current = 0;
-let activeCatIdx = 0;
-let lastBrowseCatIdx = 0;      // remembers category when entering test mode
 let testMode = false;
-let testQueue = [];             // cards remaining in test
+let testQueue = [];
 let testTotalThisSession = 0;
 let testRemembered = 0;
 let testForgot = 0;
 let testDone = false;
 
-// ── Utility: which card to display ────────────────────────────────────────────
-function getCurrentCard() {
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function getCurrentChapter(){ return chapters[activeChapterIdx]; }
+function getChapterCardCats(chapter){
+  return chapter.catKeys.filter(k => k !== "All" && k !== TEST_TAB);
+}
+function isCardInChapter(card, chapter){
+  return getChapterCardCats(chapter).includes(card.cat);
+}
+
+function getCurrentCard(){
   if (testMode) return testQueue[0];
   return filtered[current];
 }
 
 function getExtra(card){
   if(!card) return "";
+  // history
   if(card.showGrid) return townshipGridSVG;
   if(card.showTimeline) return timelineSVG;
   if(card.showShift) return policyShiftSVG;
@@ -286,14 +418,33 @@ function getExtra(card){
   if(card.showZoning) return zoningHistorySVG;
   if(card.showNU) return neighborhoodUnitSVG;
   if(card.showSuburban) return suburbanSVG;
+  // law
+  if(card.showAmendments) return amendmentsSVG;
+  if(card.showPoliceVsEd) return policeVsEdSVG;
+  if(card.showPennCentral) return pennCentralSVG;
+  if(card.showNollanDolan) return nollanDolanSVG;
+  if(card.showEdTimeline) return edTimelineSVG;
+  if(card.showTakingsSpectrum) return takingsSpectrumSVG;
+  if(card.showZoningTools) return zoningToolsSVG;
+  if(card.showFairHousing) return fairHousingSVG;
   return "";
 }
 
 // ── Rendering ────────────────────────────────────────────────────────────────
+function renderChapters(){
+  document.getElementById("chapters").innerHTML = chapters.map((ch, i) => {
+    const lawClass = ch.id === "LAW" ? " law" : "";
+    const activeClass = i === activeChapterIdx ? " active" : "";
+    return `<button class="chapter-btn${lawClass}${activeClass}" onclick="setChapter(${i})">${ch.name}</button>`;
+  }).join("");
+}
+
 function renderTabs(){
-  document.getElementById("tabs").innerHTML = categories.map((c,i) => {
+  const ch = getCurrentChapter();
+  const activeIdx = chapterStates[activeChapterIdx].activeCatIdx;
+  document.getElementById("tabs").innerHTML = ch.catKeys.map((c, i) => {
     const isTest = c === TEST_TAB;
-    const cls = `tab ${i===activeCatIdx?'active':''}${isTest?' test-tab':''}`;
+    const cls = `tab ${i===activeIdx?'active':''}${isTest?' test-tab':''}`;
     return `<button class="${cls}" onclick="setCategory(${i})">${tabLabels[c]}</button>`;
   }).join("");
 }
@@ -316,21 +467,21 @@ function updateCounter(){
   const counterEl = document.getElementById("counter");
   const progressEl = document.getElementById("progress-bar");
   const totalEl = document.getElementById("total-count");
+  const ch = getCurrentChapter();
+  const chapterCardCount = allCards.filter(c => isCardInChapter(c, ch)).length;
 
   if(testMode){
     const remaining = testQueue.length;
     counterEl.textContent = `${testRemembered} remembered · ${remaining} left`;
-    const progress = testTotalThisSession > 0
-      ? (testRemembered / testTotalThisSession) * 100
-      : 0;
+    const progress = testTotalThisSession > 0 ? (testRemembered / testTotalThisSession) * 100 : 0;
     progressEl.style.width = progress + '%';
     progressEl.classList.add('test');
-    totalEl.textContent = `Test · ${testTotalThisSession} cards`;
+    totalEl.textContent = `Test · ${testTotalThisSession}`;
   } else {
     counterEl.textContent = `${current+1} / ${filtered.length}`;
     progressEl.style.width = `${((current+1)/filtered.length)*100}%`;
     progressEl.classList.remove('test');
-    totalEl.textContent = `${allCards.length} cards`;
+    totalEl.textContent = `${chapterCardCount} cards`;
   }
 }
 
@@ -354,7 +505,7 @@ function updateControls(){
       cardEl.style.display = "";
       doneEl.classList.remove("show");
       hint.style.visibility = "visible";
-      hint.textContent = "Tap card to see answer · 点击卡片查看答案";
+      hint.textContent = "Tap card to see answer · 点击查看答案";
     }
   } else {
     browseC.classList.remove("hidden");
@@ -375,21 +526,36 @@ function renderDoneStats(){
     `Accuracy: <strong>${accuracy}%</strong>`;
 }
 
+// ── Chapter switching ────────────────────────────────────────────────────────
+function setChapter(chapterIdx){
+  if (chapterIdx === activeChapterIdx) return;
+  testMode = false;
+  testDone = false;
+  activeChapterIdx = chapterIdx;
+  renderChapters();
+  // Restore the last viewed sub-tab in this chapter
+  setCategory(chapterStates[chapterIdx].lastBrowseCatIdx);
+}
+
 // ── Category / mode switching ────────────────────────────────────────────────
 function setCategory(idx){
-  const cat = categories[idx];
-  activeCatIdx = idx;
+  const ch = getCurrentChapter();
+  const cat = ch.catKeys[idx];
+  const state = chapterStates[activeChapterIdx];
+  state.activeCatIdx = idx;
 
   if(cat === TEST_TAB){
-    // Enter test mode using the last browse category's cards
-    const browseCat = categories[lastBrowseCatIdx];
-    const testCards = (browseCat === "All") ? [...allCards] : allCards.filter(c => c.cat === browseCat);
+    const browseCat = ch.catKeys[state.lastBrowseCatIdx];
+    const testCards = (browseCat === "All")
+      ? allCards.filter(c => isCardInChapter(c, ch))
+      : allCards.filter(c => c.cat === browseCat);
     startTest(testCards);
   } else {
-    // Normal browse
-    lastBrowseCatIdx = idx;
+    state.lastBrowseCatIdx = idx;
     testMode = false;
-    filtered = (cat === "All") ? [...allCards] : allCards.filter(c => c.cat === cat);
+    filtered = (cat === "All")
+      ? allCards.filter(c => isCardInChapter(c, ch))
+      : allCards.filter(c => c.cat === cat);
     current = 0;
   }
 
@@ -409,7 +575,6 @@ function startTest(cards){
   testMode = true;
   testDone = false;
   testQueue = [...cards];
-  // shuffle (Fisher-Yates)
   for(let i=testQueue.length-1;i>0;i--){
     const j = Math.floor(Math.random()*(i+1));
     [testQueue[i],testQueue[j]] = [testQueue[j],testQueue[i]];
@@ -417,19 +582,14 @@ function startTest(cards){
   testTotalThisSession = testQueue.length;
   testRemembered = 0;
   testForgot = 0;
-
-  if(testQueue.length === 0){
-    testDone = true;
-  }
+  if(testQueue.length === 0) testDone = true;
 }
 
 function remember(){
   if(!testMode || testDone) return;
   testRemembered++;
   testQueue.shift();
-  if(testQueue.length === 0){
-    testDone = true;
-  }
+  if(testQueue.length === 0) testDone = true;
   renderCard();
   updateCounter();
   updateControls();
@@ -438,7 +598,6 @@ function remember(){
 function forget(){
   if(!testMode || testDone) return;
   testForgot++;
-  // move current card to the back of queue so it comes again later
   const card = testQueue.shift();
   testQueue.push(card);
   renderCard();
@@ -446,8 +605,11 @@ function forget(){
 }
 
 function restartTest(){
-  const browseCat = categories[lastBrowseCatIdx];
-  const testCards = (browseCat === "All") ? [...allCards] : allCards.filter(c => c.cat === browseCat);
+  const ch = getCurrentChapter();
+  const browseCat = ch.catKeys[chapterStates[activeChapterIdx].lastBrowseCatIdx];
+  const testCards = (browseCat === "All")
+    ? allCards.filter(c => isCardInChapter(c, ch))
+    : allCards.filter(c => c.cat === browseCat);
   startTest(testCards);
   renderCard();
   updateCounter();
@@ -455,7 +617,7 @@ function restartTest(){
 }
 
 function exitTest(){
-  setCategory(lastBrowseCatIdx);
+  setCategory(chapterStates[activeChapterIdx].lastBrowseCatIdx);
 }
 
 // ── Card flip / navigation ────────────────────────────────────────────────────
@@ -476,10 +638,6 @@ function prev(){
 
 // ── Event listeners ───────────────────────────────────────────────────────────
 const cardEl = document.getElementById("card");
-
-// Tap/swipe handling
-// Key fix: don't call flipCard() inside touchend — let the native click fire.
-// If a swipe happened, set a flag to suppress the click that follows.
 let touchStartX = 0, touchStartY = 0, swiped = false;
 
 cardEl.addEventListener("touchstart", e => {
@@ -502,7 +660,6 @@ cardEl.addEventListener("click", () => {
   flipCard();
 });
 
-// Buttons
 document.getElementById("next-btn").addEventListener("click", next);
 document.getElementById("prev-btn").addEventListener("click", prev);
 document.getElementById("remember-btn").addEventListener("click", remember);
@@ -510,7 +667,6 @@ document.getElementById("forget-btn").addEventListener("click", forget);
 document.getElementById("restart-btn").addEventListener("click", restartTest);
 document.getElementById("exit-btn").addEventListener("click", exitTest);
 
-// Keyboard support (desktop)
 document.addEventListener("keydown", e => {
   if(testMode && !testDone){
     if(e.key === "1" || e.key === "f" || e.key === "F") forget();
@@ -524,10 +680,8 @@ document.addEventListener("keydown", e => {
 });
 
 // ── Init ──────────────────────────────────────────────────────────────────────
-renderTabs();
-renderCard();
-updateCounter();
-updateControls();
+renderChapters();
+setCategory(0);
 </script>
 </body>
 </html>
